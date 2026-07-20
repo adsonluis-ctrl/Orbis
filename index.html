@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbis · Sistema de Gestão para Agências de Viagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple-900:#2E1065;
+  --purple-700:#5B21B6;
+  --purple-600:#6D28D9;
+  --purple-500:#8B5CF6;
+  --purple-100:#EFE9FB;
+  --orange-600:#EA580C;
+  --orange-500:#F97316;
+  --orange-300:#FDBA74;
+  --orange-100:#FFEDD9;
+  --white:#FFFFFF;
+  --surface:#F8F7FC;
+  --surface-alt:#FBF5EE;
+  --ink-900:#211B33;
+  --ink-600:#5D5876;
+  --ink-400:#8B85A3;
+  --border:#E7E2F2;
+  --success:#16A34A;
+  --danger:#DC2626;
+  --warning:#D97706;
+  --radius-lg:18px;
+  --radius-md:12px;
+  --radius-sm:8px;
+  --shadow-card:0 2px 10px rgba(46,16,101,0.06),0 1px 2px rgba(46,16,101,0.05);
+  --shadow-pop:0 20px 50px rgba(46,16,101,0.22);
+  --sidebar-w:260px;
+  --sidebar-w-collapsed:76px;
+  --topbar-h:68px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--surface);
+  color:var(--ink-900);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.font-display{font-family:'Sora',system-ui,sans-serif;}
+.hidden{display:none !important;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+::selection{background:var(--purple-100);}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--purple-100);border-radius:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ============ LOGIN ============ */
+#login-screen{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  background:var(--white);
+}
+@media (max-width:900px){
+  #login-screen{grid-template-columns:1fr;}
+  .login-visual{display:none;}
+}
+.login-visual{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(155deg,var(--purple-900) 0%,var(--purple-700) 48%,var(--orange-600) 130%);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:52px 56px;
+  color:var(--white);
+}
+.login-visual .brand-mark{
+  display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;letter-spacing:0.5px;position:relative;z-index:2;
+}
+.orbit-logo{width:38px;height:38px;position:relative;flex-shrink:0;}
+.orbit-logo .core{position:absolute;inset:13px;background:var(--orange-500);border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,0.15);}
+.orbit-logo .ring{position:absolute;border:1.6px solid rgba(255,255,255,0.75);border-radius:50%;}
+.orbit-logo .ring.r1{inset:0;}
+.orbit-logo .ring.r2{inset:6px;border-color:rgba(255,255,255,0.4);}
+.orbit-rings{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:640px;height:640px;pointer-events:none;
+}
+.orbit-rings .ring{
+  position:absolute;top:50%;left:50%;border:1px solid rgba(255,255,255,0.16);
+  border-radius:50%;transform:translate(-50%,-50%);
+  animation:spin linear infinite;
+}
+.orbit-rings .dot{
+  position:absolute;width:9px;height:9px;border-radius:50%;background:var(--orange-300);
+  box-shadow:0 0 14px 2px rgba(253,186,116,0.7);
+}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+.login-copy{position:relative;z-index:2;max-width:420px;}
+.login-copy .eyebrow{
+  text-transform:uppercase;letter-spacing:2.4px;font-size:12px;font-weight:600;color:var(--orange-300);margin-bottom:14px;
+}
+.login-copy h1{font-size:38px;line-height:1.15;margin:0 0 16px;font-weight:700;}
+.login-copy p{font-size:15px;line-height:1.6;color:rgba(255,255,255,0.82);margin:0;}
+.login-visual .foot-note{position:relative;z-index:2;font-size:13px;color:rgba(255,255,255,0.65);}
+
+.login-form-side{
+  display:flex;align-items:center;justify-content:center;padding:40px 24px;
+}
+.login-box{width:100%;max-width:390px;}
+.login-box .mobile-brand{display:none;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:28px;color:var(--purple-700);}
+@media (max-width:900px){.login-box .mobile-brand{display:flex;}}
+.login-box h2{font-size:24px;margin:0 0 6px;}
+.login-box .sub{color:var(--ink-400);font-size:14px;margin:0 0 26px;}
+
+.role-tabs{display:flex;background:var(--surface);border-radius:var(--radius-md);padding:4px;margin-bottom:20px;gap:4px;}
+.role-tabs button{
+  flex:1;border:none;background:transparent;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--ink-400);
+  transition:all .18s ease;
+}
+.role-tabs button.active{background:var(--white);color:var(--purple-700);box-shadow:var(--shadow-card);}
+
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-600);margin-bottom:6px;}
+.field input,.field select{
+  width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;
+  background:var(--white);color:var(--ink-900);transition:border-color .15s ease, box-shadow .15s ease;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--purple-500);box-shadow:0 0 0 3px var(--purple-100);}
+
+.btn-primary{
+  width:100%;padding:12.5px;border:none;border-radius:var(--radius-sm);
+  background:linear-gradient(100deg,var(--purple-600),var(--purple-700) 60%,var(--orange-600) 130%);
+  color:var(--white);font-weight:700;font-size:14.5px;letter-spacing:0.2px;
+  box-shadow:0 8px 20px rgba(109,40,217,0.28);transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(109,40,217,0.35);}
+.btn-primary:active{transform:translateY(0);}
+.demo-note{margin-top:16px;font-size:12px;color:var(--ink-400);text-align:center;line-height:1.5;}
+.demo-note strong{color:var(--orange-600);}
+
+/* ============ APP SHELL ============ */
+#app-screen{display:flex;min-height:100vh;}
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:linear-gradient(185deg,var(--purple-900),#3B1478 65%,var(--purple-700));
+  color:var(--white);display:flex;flex-direction:column;transition:width .22s ease;position:relative;z-index:20;
+}
+#sidebar.collapsed{width:var(--sidebar-w-collapsed);}
+.sidebar-head{
+  height:var(--topbar-h);display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,0.08);
+  white-space:nowrap;overflow:hidden;
+}
+.sidebar-head .brand-text{font-family:'Sora',sans-serif;font-weight:700;font-size:19px;letter-spacing:0.3px;transition:opacity .15s ease;}
+#sidebar.collapsed .brand-text,#sidebar.collapsed .nav-label,#sidebar.collapsed .nav-section-title,#sidebar.collapsed .sidebar-foot-text{display:none;}
+.sidebar-nav{flex:1;overflow-y:auto;padding:16px 12px;}
+.nav-section-title{font-size:10.5px;text-transform:uppercase;letter-spacing:1.6px;color:rgba(255,255,255,0.4);margin:18px 12px 8px;font-weight:700;}
+.nav-section-title:first-child{margin-top:2px;}
+.nav-item{
+  display:flex;align-items:center;gap:13px;padding:10.5px 12px;border-radius:11px;color:rgba(255,255,255,0.78);
+  text-decoration:none;font-size:14px;font-weight:500;margin-bottom:3px;border:none;background:transparent;width:100%;text-align:left;
+  transition:background .15s ease,color .15s ease;
+}
+.nav-item svg{flex-shrink:0;width:19px;height:19px;}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:var(--white);}
+.nav-item.active{background:rgba(255,255,255,0.14);color:var(--white);box-shadow:inset 3px 0 0 var(--orange-500);}
+#sidebar.collapsed .nav-item{justify-content:center;padding:12px 0;}
+.sidebar-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08);}
+.sidebar-foot-text{font-size:11.5px;color:rgba(255,255,255,0.45);line-height:1.5;}
+
+#main-col{flex:1;display:flex;flex-direction:column;min-width:0;}
+#topbar{
+  height:var(--topbar-h);flex-shrink:0;background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:10;
+}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+#menu-toggle{
+  width:38px;height:38px;border:none;background:var(--surface);border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:var(--purple-700);transition:background .15s ease;
+}
+#menu-toggle:hover{background:var(--purple-100);}
+.page-title{font-family:'Sora',sans-serif;font-weight:700;font-size:19px;}
+.agency-badge{
+  display:flex;align-items:center;gap:8px;background:var(--purple-100);color:var(--purple-700);padding:6px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:600;
+}
+.agency-badge select{border:none;background:transparent;color:var(--purple-700);font-weight:600;font-size:12.5px;}
+.agency-badge select:focus{outline:none;}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.icon-btn{
+  width:38px;height:38px;border:none;background:var(--surface);border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:var(--ink-600);position:relative;
+}
+.icon-btn:hover{background:var(--purple-100);color:var(--purple-700);}
+.user-chip{display:flex;align-items:center;gap:10px;padding-left:10px;border-left:1px solid var(--border);}
+.avatar{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple-600),var(--orange-500));
+  display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px;
+}
+.user-meta{line-height:1.25;}
+.user-meta .name{font-size:13.5px;font-weight:700;color:var(--ink-900);}
+.user-meta .role{font-size:11.5px;color:var(--ink-400);}
+#logout-btn{border:none;background:none;color:var(--ink-400);}
+#logout-btn:hover{color:var(--danger);}
+
+#content{padding:26px 30px 60px;flex:1;}
+
+/* ============ COMMON UI ============ */
+.view-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.view-header h2{font-size:22px;margin:0 0 4px;}
+.view-header .desc{color:var(--ink-400);font-size:13.5px;margin:0;}
+.btn{
+  border:none;border-radius:10px;padding:10px 16px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;
+  transition:all .15s ease;
+}
+.btn-orange{background:var(--orange-500);color:white;box-shadow:0 6px 16px rgba(249,115,22,0.3);}
+.btn-orange:hover{background:var(--orange-600);}
+.btn-ghost{background:var(--white);color:var(--purple-700);border:1.5px solid var(--border);}
+.btn-ghost:hover{border-color:var(--purple-500);}
+.btn-purple{background:var(--purple-700);color:white;}
+.btn-purple:hover{background:var(--purple-900);}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:8px;}
+.btn-icon-only{padding:8px;border-radius:8px;}
+
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-card);}
+.stat-card .top-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.stat-card .icon-wrap{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.stat-card .icon-wrap svg{width:19px;height:19px;}
+.stat-card .label{font-size:12.5px;color:var(--ink-400);font-weight:600;}
+.stat-card .value{font-family:'Sora',sans-serif;font-size:25px;font-weight:700;margin-top:2px;}
+.stat-card .trend{font-size:12px;font-weight:600;margin-top:6px;}
+.trend.up{color:var(--success);}
+.trend.down{color:var(--danger);}
+
+.panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:22px;margin-bottom:22px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.panel-head h3{font-size:15.5px;margin:0;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;color:var(--ink-400);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;padding:0 14px 10px;border-bottom:1.5px solid var(--border);}
+td{padding:13px 14px;border-bottom:1px solid var(--border);color:var(--ink-900);}
+tbody tr:hover{background:var(--surface);}
+tbody tr:last-child td{border-bottom:none;}
+.cell-sub{color:var(--ink-400);font-size:12px;}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge.b-green{background:#DCFCE7;color:var(--success);}
+.badge.b-orange{background:var(--orange-100);color:var(--orange-600);}
+.badge.b-purple{background:var(--purple-100);color:var(--purple-700);}
+.badge.b-red{background:#FEE2E2;color:var(--danger);}
+.badge.b-gray{background:#F1F0F5;color:var(--ink-600);}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+.search-box{position:relative;flex:1;min-width:200px;max-width:320px;}
+.search-box input{width:100%;padding:9px 12px 9px 36px;border:1.5px solid var(--border);border-radius:10px;font-size:13.5px;}
+.search-box input:focus{outline:none;border-color:var(--purple-500);}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-400);}
+.filter-select{padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;background:var(--white);color:var(--ink-600);}
+
+.empty-state{text-align:center;padding:50px 20px;color:var(--ink-400);}
+.empty-state svg{width:44px;height:44px;margin-bottom:12px;color:var(--purple-300,var(--purple-500));opacity:0.5;}
+.empty-state .t{font-weight:700;color:var(--ink-600);margin-bottom:4px;}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(33,27,51,0.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;backdrop-filter:blur(2px);}
+.modal-box{background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:520px;box-shadow:var(--shadow-pop);max-height:88vh;overflow-y:auto;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border);}
+.modal-head h3{margin:0;font-size:17px;}
+.modal-close{border:none;background:var(--surface);width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--ink-600);}
+.modal-body{padding:22px 24px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:520px){.form-row{grid-template-columns:1fr;}}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px;}
+.kanban-col{background:var(--surface);border-radius:var(--radius-md);padding:12px;min-width:220px;}
+.kanban-col-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px;}
+.kanban-col-head .t{font-size:12.5px;font-weight:700;}
+.kanban-col-head .count{background:var(--white);border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px;color:var(--ink-600);}
+.kanban-card{
+  background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow-card);
+  cursor:grab;transition:transform .12s ease, box-shadow .12s ease;
+}
+.kanban-card:active{cursor:grabbing;}
+.kanban-card.dragging{opacity:0.5;}
+.kanban-col.drop-hover{background:var(--purple-100);}
+.kanban-card .kc-name{font-weight:700;font-size:13px;margin-bottom:3px;}
+.kanban-card .kc-dest{font-size:12px;color:var(--ink-400);margin-bottom:8px;}
+.kanban-card .kc-value{font-size:13px;font-weight:700;color:var(--purple-700);}
+
+/* upload */
+.dropzone{
+  border:2px dashed var(--border);border-radius:var(--radius-md);padding:34px 20px;text-align:center;background:var(--surface);
+  transition:all .15s ease;
+}
+.dropzone.drag-over{border-color:var(--orange-500);background:var(--orange-100);}
+.dropzone svg{width:32px;height:32px;color:var(--purple-500);margin-bottom:10px;}
+.dropzone .dz-title{font-weight:700;font-size:14px;margin-bottom:3px;}
+.dropzone .dz-sub{font-size:12px;color:var(--ink-400);}
+.doc-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--white);}
+.doc-icon{width:36px;height:36px;border-radius:9px;background:var(--purple-100);color:var(--purple-700);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.doc-info{flex:1;min-width:0;}
+.doc-info .n{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-info .m{font-size:11.5px;color:var(--ink-400);}
+
+/* bar chart */
+.bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px;}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;}
+.bar-pair{display:flex;gap:4px;align-items:flex-end;height:100%;}
+.bar{width:14px;border-radius:5px 5px 0 0;transition:height .4s ease;}
+.bar.receita{background:linear-gradient(180deg,var(--purple-500),var(--purple-700));}
+.bar.despesa{background:linear-gradient(180deg,var(--orange-300),var(--orange-500));}
+.bar-label{font-size:11px;color:var(--ink-400);font-weight:600;}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--ink-600);margin-top:4px;}
+.legend span{display:flex;align-items:center;gap:6px;}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+
+.tabs-line{display:flex;gap:4px;border-bottom:1.5px solid var(--border);margin-bottom:20px;}
+.tabs-line button{
+  border:none;background:none;padding:11px 6px;margin-right:22px;font-weight:600;font-size:13.5px;color:var(--ink-400);
+  border-bottom:2.5px solid transparent;margin-bottom:-1.5px;
+}
+.tabs-line button.active{color:var(--purple-700);border-color:var(--orange-500);}
+
+/* toast */
+#toast-container{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  background:var(--ink-900);color:white;padding:12px 18px;border-radius:11px;font-size:13.5px;font-weight:500;
+  box-shadow:var(--shadow-pop);display:flex;align-items:center;gap:10px;animation:toast-in .25s ease;min-width:220px;
+}
+.toast.success{background:#0F5132;}
+.toast.error{background:#7F1D1D;}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.text-muted{color:var(--ink-400);}
+.mt-0{margin-top:0;}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:var(--purple-100);color:var(--purple-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+.flex-row{display:flex;align-items:center;gap:10px;}
+.locked-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px;color:var(--ink-400);text-align:center;}
+.locked-panel svg{width:40px;height:40px;margin-bottom:14px;color:var(--purple-500);opacity:0.6;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="login-screen">
+  <div class="login-visual">
+    <div class="orbit-rings" aria-hidden="true">
+      <div class="ring" style="width:300px;height:300px;animation-duration:34s;"></div>
+      <div class="ring" style="width:440px;height:440px;animation-duration:50s;"></div>
+      <div class="ring" style="width:600px;height:600px;animation-duration:70s;"></div>
+      <div class="dot" style="top:calc(50% - 150px);left:50%;"></div>
+      <div class="dot" style="top:50%;left:calc(50% + 220px);width:6px;height:6px;"></div>
+      <div class="dot" style="top:calc(50% + 300px);left:50%;width:7px;height:7px;"></div>
+    </div>
+    <div class="brand-mark">
+      <span class="orbit-logo"><span class="ring r1"></span><span class="ring r2"></span><span class="core"></span></span>
+      Orbis
+    </div>
+    <div class="login-copy">
+      <div class="eyebrow">Gestão para agências de viagem</div>
+      <h1>Todo o alcance do seu mundo, em um só painel.</h1>
+      <p>Cadastros, vendas, contas e documentos das suas agências — conectados em uma única órbita.</p>
+    </div>
+    <div class="foot-note">© 2026 Orbis · Ambiente de demonstração</div>
+  </div>
+
+  <div class="login-form-side">
+    <div class="login-box">
+      <div class="mobile-brand">
+        <span class="orbit-logo" style="width:30px;height:30px;"><span class="ring r1"></span><span class="ring r2"></span><span class="core" style="inset:10px;"></span></span>
+        Orbis
+      </div>
+      <h2>Bem-vindo de volta</h2>
+      <p class="sub">Selecione seu perfil de acesso para continuar.</p>
+
+      <div class="role-tabs" id="role-tabs">
+        <button data-role="super" class="active">Super Admin</button>
+        <button data-role="gerente">Gerente</button>
+        <button data-role="usuario">Usuário</button>
+      </div>
+
+      <form id="login-form">
+        <div class="field" id="agency-field">
+          <label>Agência</label>
+          <select id="agency-select">
+            <option value="1">Orbis Viagens São Paulo</option>
+            <option value="2">Rota Norte Turismo</option>
+            <option value="3">Costa Azul Viagens</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" placeholder="voce@agencia.com.br" value="demo@orbis.com.br" required>
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" placeholder="••••••••" value="123456" required>
+        </div>
+        <button type="submit" class="btn-primary">Entrar no painel</button>
+      </form>
+      <p class="demo-note">Este é um ambiente de <strong>demonstração</strong> com dados fictícios. Qualquer e-mail e senha são aceitos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-screen" class="hidden">
+  <aside id="sidebar">
+    <div class="sidebar-head">
+      <span class="orbit-logo"><span class="ring r1"></span><span class="ring r2"></span><span class="core"></span></span>
+      <span class="brand-text">Orbis</span>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-foot">
+      <div class="sidebar-foot-text">Orbis v0.1 · Demo comercial<br>Base de dados: Supabase (em configuração)</div>
+    </div>
+  </aside>
+
+  <div id="main-col">
+    <header id="topbar">
+      <div class="topbar-left">
+        <button id="menu-toggle" title="Abrir/fechar menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
+        </button>
+        <div>
+          <div class="page-title" id="page-title">Dashboard</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="agency-badge" id="agency-badge-wrap"></div>
+        <button class="icon-btn" title="Notificações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        </button>
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">U</div>
+          <div class="user-meta">
+            <div class="name" id="user-name-label">Usuário</div>
+            <div class="role" id="user-role-label">Perfil</div>
+          </div>
+          <button id="logout-btn" class="icon-btn" title="Sair" style="background:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="content"></main>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   ORBIS — DEMO FUNCIONAL (dados mock, sem backend ainda)
+   Próxima etapa: integração com Supabase (auth + tabelas)
+   ========================================================= */
+
+/* ---------- ICONS ---------- */
+const ICN = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.6-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.8 14.3c2.5.4 4.5 2.6 4.7 5.5"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  columns:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5.5" height="16" rx="1.2"/><rect x="9.3" y="4" width="5.5" height="10" rx="1.2"/><rect x="15.6" y="4" width="5.5" height="13" rx="1.2"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 15.2c.5.9 1.5 1.3 2.5 1.3 1.5 0 2.7-.8 2.7-2s-1-1.7-2.7-2c-1.6-.3-2.7-.8-2.7-2s1.2-2 2.7-2c1 0 2 .4 2.5 1.3"/><line x1="12" y1="6.3" x2="12" y2="7.6"/><line x1="12" y1="16.4" x2="12" y2="17.7"/></svg>',
+  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><polyline points="7 8 12 3 17 8"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
+  building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="8" y1="7" x2="8" y2="7.01"/><line x1="12" y1="7" x2="12" y2="7.01"/><line x1="16" y1="7" x2="16" y2="7.01"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><path d="M9 21v-4h6v4"/></svg>',
+  usercog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.6-6 6-6"/><circle cx="18" cy="17" r="2.6"/><line x1="18" y1="13.2" x2="18" y2="14"/><line x1="18" y1="20" x2="18" y2="20.8"/><line x1="14.5" y1="17" x2="15.3" y2="17"/><line x1="20.7" y1="17" x2="21.5" y2="17"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.5 5h13l3.5 7v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7l3.5-7z"/></svg>',
+  chevdown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+};
+function icon(name){ return ICN[name] || ''; }
+
+/* ---------- MOCK DATA ---------- */
+const AGENCIES = [
+  {id:1, nome:'Orbis Viagens São Paulo', cnpj:'12.345.678/0001-90', plano:'Profissional', status:'ativo', desde:'2023-02-14'},
+  {id:2, nome:'Rota Norte Turismo', cnpj:'22.884.551/0001-10', plano:'Essencial', status:'ativo', desde:'2024-06-01'},
+  {id:3, nome:'Costa Azul Viagens', cnpj:'09.123.774/0001-55', plano:'Profissional', status:'inativo', desde:'2021-11-20'},
+];
+
+let CLIENTS = [
+  {id:1, agencyId:1, nome:'Marina Costa', doc:'321.654.987-00', tel:'(11) 98221-3344', email:'marina.costa@email.com', cidade:'São Paulo/SP', status:'ativo'},
+  {id:2, agencyId:1, nome:'Rafael Andrade', doc:'112.334.556-77', tel:'(11) 97654-2211', email:'rafael.andrade@email.com', cidade:'Campinas/SP', status:'ativo'},
+  {id:3, agencyId:1, nome:'Empresa Delta Ltda', doc:'44.556.223/0001-09', tel:'(11) 3322-1100', email:'contato@delta.com.br', cidade:'São Paulo/SP', status:'ativo'},
+  {id:4, agencyId:2, nome:'Juliana Prado', doc:'987.221.334-00', tel:'(91) 98877-1122', email:'ju.prado@email.com', cidade:'Belém/PA', status:'ativo'},
+  {id:5, agencyId:2, nome:'Carlos Menezes', doc:'556.223.114-88', tel:'(91) 99211-3345', email:'carlos.mnz@email.com', cidade:'Manaus/AM', status:'inativo'},
+  {id:6, agencyId:3, nome:'Beatriz Lima', doc:'223.112.887-45', tel:'(85) 98123-6677', email:'bia.lima@email.com', cidade:'Fortaleza/CE', status:'ativo'},
+];
+
+let SALES = [
+  {id:101, agencyId:1, cliente:'Marina Costa', destino:'Cancún, México', dataViagem:'2026-09-12', valor:14800, forma:'Cartão 10x', status:'confirmado', vendedor:'Ana Souza', dataVenda:'2026-06-02'},
+  {id:102, agencyId:1, cliente:'Rafael Andrade', destino:'Lisboa, Portugal', dataViagem:'2026-11-03', valor:9200, forma:'Pix', status:'pago', vendedor:'Ana Souza', dataVenda:'2026-06-18'},
+  {id:103, agencyId:1, cliente:'Empresa Delta Ltda', destino:'Buenos Aires, Argentina', dataViagem:'2026-08-20', valor:23500, forma:'Boleto', status:'orcamento', vendedor:'Pedro Lima', dataVenda:'2026-07-01'},
+  {id:104, agencyId:1, cliente:'Marina Costa', destino:'Orlando, EUA', dataViagem:'2026-12-20', valor:31200, forma:'Cartão 12x', status:'orcamento', vendedor:'Pedro Lima', dataVenda:'2026-07-10'},
+  {id:105, agencyId:1, cliente:'Rafael Andrade', destino:'Porto de Galinhas, BR', dataViagem:'2026-07-30', valor:5400, forma:'Pix', status:'concluido', vendedor:'Ana Souza', dataVenda:'2026-05-02'},
+  {id:106, agencyId:2, cliente:'Juliana Prado', destino:'Gramado, BR', dataViagem:'2026-08-15', valor:6700, forma:'Cartão 6x', status:'confirmado', vendedor:'Bruno Reis', dataVenda:'2026-06-25'},
+  {id:107, agencyId:2, cliente:'Carlos Menezes', destino:'Punta Cana, Rep. Dominicana', dataViagem:'2026-10-05', valor:18900, forma:'Boleto', status:'cancelado', vendedor:'Bruno Reis', dataVenda:'2026-06-11'},
+  {id:108, agencyId:3, cliente:'Beatriz Lima', destino:'Fernando de Noronha, BR', dataViagem:'2026-09-02', valor:12100, forma:'Pix', status:'pago', vendedor:'Lucas Melo', dataVenda:'2026-06-30'},
+];
+
+let FINANCE = [
+  {id:201, agencyId:1, tipo:'receber', desc:'Venda #102 — Rafael Andrade', valor:9200, venc:'2026-07-25', status:'pendente', cat:'Vendas'},
+  {id:202, agencyId:1, tipo:'receber', desc:'Venda #105 — Rafael Andrade (final)', valor:1800, venc:'2026-07-05', status:'atrasado', cat:'Vendas'},
+  {id:203, agencyId:1, tipo:'pagar', desc:'Comissão Ana Souza', valor:1240, venc:'2026-07-28', status:'pendente', cat:'Comissões'},
+  {id:204, agencyId:1, tipo:'pagar', desc:'Aluguel escritório', valor:4200, venc:'2026-07-30', status:'pendente', cat:'Estrutura'},
+  {id:205, agencyId:1, tipo:'pagar', desc:'Operadora — pacote Cancún', valor:10500, venc:'2026-07-15', status:'pago', cat:'Fornecedores'},
+  {id:206, agencyId:1, tipo:'receber', desc:'Venda #101 — Marina Costa (parcela 2)', valor:1480, venc:'2026-08-02', status:'pendente', cat:'Vendas'},
+  {id:207, agencyId:2, tipo:'pagar', desc:'Comissão Bruno Reis', valor:900, venc:'2026-07-22', status:'pendente', cat:'Comissões'},
+  {id:208, agencyId:2, tipo:'receber', desc:'Venda #106 — Juliana Prado', valor:6700, venc:'2026-07-18', status:'atrasado', cat:'Vendas'},
+  {id:209, agencyId:3, tipo:'receber', desc:'Venda #108 — Beatriz Lima', valor:12100, venc:'2026-07-10', status:'pago', cat:'Vendas'},
+];
+
+let DOCS = [
+  {id:301, agencyId:1, cliente:'Marina Costa', tipo:'Passaporte', nome:'passaporte_marina.pdf', data:'2026-06-02'},
+  {id:302, agencyId:1, cliente:'Marina Costa', tipo:'Voucher', nome:'voucher_cancun_2026.pdf', data:'2026-06-05'},
+  {id:303, agencyId:1, cliente:'Rafael Andrade', tipo:'RG/CPF', nome:'rg_cpf_rafael.pdf', data:'2026-06-18'},
+  {id:304, agencyId:2, cliente:'Juliana Prado', tipo:'Passaporte', nome:'passaporte_juliana.pdf', data:'2026-06-25'},
+];
+
+let AGENCY_USERS = [
+  {id:1, agencyId:1, nome:'Ana Souza', email:'ana.souza@orbis.com.br', papel:'Vendedora', status:'ativo'},
+  {id:2, agencyId:1, nome:'Pedro Lima', email:'pedro.lima@orbis.com.br', papel:'Vendedor', status:'ativo'},
+  {id:3, agencyId:2, nome:'Bruno Reis', email:'bruno.reis@orbis.com.br', papel:'Vendedor', status:'ativo'},
+  {id:4, agencyId:3, nome:'Lucas Melo', email:'lucas.melo@orbis.com.br', papel:'Vendedor', status:'inativo'},
+];
+
+let seqSale = 109, seqClient = 7, seqFinance = 210, seqDoc = 305;
+
+/* ---------- STATE ---------- */
+const state = {
+  role: 'super',        // super | gerente | usuario
+  agencyId: 1,
+  userName: 'Demo Orbis',
+  sidebarCollapsed: false,
+  currentView: 'dashboard',
+  clientSearch: '',
+  saleFilter: 'todos',
+};
+
+/* ---------- NAV CONFIG ---------- */
+const NAV = [
+  {section:'Geral', items:[
+    {id:'dashboard', label:'Dashboard', icon:'home', roles:['super','gerente','usuario']},
+  ]},
+  {section:'Administração', items:[
+    {id:'agencias', label:'Agências', icon:'building', roles:['super']},
+    {id:'usuarios', label:'Usuários da agência', icon:'usercog', roles:['gerente']},
+  ]},
+  {section:'Operação', items:[
+    {id:'clientes', label:'Cadastro de clientes', icon:'users', roles:['super','gerente','usuario']},
+    {id:'vendas', label:'Vendas', icon:'bag', roles:['super','gerente','usuario']},
+    {id:'controle', label:'Controle de vendas', icon:'columns', roles:['super','gerente','usuario']},
+    {id:'documentos', label:'Upload de documentos', icon:'upload', roles:['super','gerente','usuario']},
+  ]},
+  {section:'Financeiro', items:[
+    {id:'contas', label:'Contas a pagar/receber', icon:'card', roles:['super','gerente']},
+    {id:'financeiro', label:'Financeiro', icon:'cash', roles:['super','gerente']},
+  ]},
+];
+
+const ROLE_LABEL = {super:'Super Administrador', gerente:'Gerente da agência', usuario:'Usuário da agência'};
+const VIEW_TITLE = {
+  dashboard:'Dashboard', agencias:'Agências', usuarios:'Usuários da agência', clientes:'Cadastro de clientes',
+  vendas:'Vendas', controle:'Controle de vendas', documentos:'Upload de documentos', contas:'Contas a pagar/receber', financeiro:'Financeiro'
+};
+
+/* ---------- HELPERS ---------- */
+function brl(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function fmtDate(d){ const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('pt-BR'); }
+function agencyName(id){ const a=AGENCIES.find(a=>a.id===id); return a?a.nome:'—'; }
+function initials(name){ return name.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase(); }
+function toast(msg, type='success'){
+  const box = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast '+type;
+  el.innerHTML = (type==='success'?'✓':'!') + ' <span>'+msg+'</span>';
+  box.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s ease'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+function scoped(arr){
+  if(state.role==='super') return arr;
+  return arr.filter(x=>x.agencyId===state.agencyId);
+}
+function saleBadge(status){
+  const map = {orcamento:['b-gray','Orçamento'], confirmado:['b-purple','Confirmado'], pago:['b-green','Pago'], concluido:['b-green','Concluído'], cancelado:['b-red','Cancelado']};
+  const m = map[status]||['b-gray',status];
+  return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+function financeBadge(status){
+  const map = {pendente:['b-orange','Pendente'], pago:['b-green','Pago'], atrasado:['b-red','Atrasado']};
+  const m = map[status]||['b-gray',status];
+  return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
+function openModal(html){ document.getElementById('modal-root').innerHTML = `<div class="modal-overlay" onmousedown="if(event.target===this) closeModal()">${html}</div>`; }
+
+/* ---------- LOGIN ---------- */
+document.getElementById('role-tabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  document.querySelectorAll('#role-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('agency-field').style.display = (btn.dataset.role==='super') ? 'none' : 'block';
+});
+
+document.getElementById('login-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const role = document.querySelector('#role-tabs button.active').dataset.role;
+  const agencyId = parseInt(document.getElementById('agency-select').value,10);
+  state.role = role;
+  state.agencyId = role==='super' ? agencyId : agencyId;
+  state.userName = role==='super' ? 'Admin Orbis' : (role==='gerente' ? 'Gerente(a) '+agencyName(agencyId).split(' ')[0] : 'Usuário '+agencyName(agencyId).split(' ')[0]);
+  state.currentView = 'dashboard';
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-screen').classList.remove('hidden');
+  buildSidebar();
+  buildTopbar();
+  render();
+});
+
+document.getElementById('logout-btn').addEventListener('click', ()=>{
+  document.getElementById('app-screen').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+});
+
+/* ---------- SIDEBAR / TOPBAR ---------- */
+document.getElementById('menu-toggle').addEventListener('click', ()=>{
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed', state.sidebarCollapsed);
+});
+
+function buildSidebar(){
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = NAV.map(sec=>{
+    const items = sec.items.filter(it=>it.roles.includes(state.role));
+    if(items.length===0) return '';
+    return `<div class="nav-section-title">${sec.section}</div>` + items.map(it=>
+      `<button class="nav-item ${state.currentView===it.id?'active':''}" data-view="${it.id}">${icon(it.icon)}<span class="nav-label">${it.label}</span></button>`
+    ).join('');
+  }).join('');
+  nav.querySelectorAll('.nav-item').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.currentView = b.dataset.view;
+      buildSidebar(); buildTopbar(); render();
+    });
+  });
+}
+
+function buildTopbar(){
+  document.getElementById('page-title').textContent = VIEW_TITLE[state.currentView] || 'Dashboard';
+  document.getElementById('user-name-label').textContent = state.userName;
+  document.getElementById('user-role-label').textContent = ROLE_LABEL[state.role];
+  document.getElementById('user-avatar').textContent = initials(state.userName);
+
+  const wrap = document.getElementById('agency-badge-wrap');
+  if(state.role==='super'){
+    wrap.innerHTML = icon('building') + `<select id="agency-switch">` +
+      `<option value="all" ${state.agencyId==='all'?'selected':''}>Todas as agências</option>` +
+      AGENCIES.map(a=>`<option value="${a.id}" ${state.agencyId===a.id?'selected':''}>${a.nome}</option>`).join('') +
+      `</select>`;
+    document.getElementById('agency-switch').addEventListener('change',(e)=>{
+      const v = e.target.value;
+      state.agencyId = v==='all' ? 'all' : parseInt(v,10);
+      render();
+    });
+  } else {
+    wrap.innerHTML = icon('building') + `<span>${agencyName(state.agencyId)}</span>`;
+  }
+}
+
+/* ---------- SUPER-SCOPED HELPER (handles "all") ---------- */
+function scopedAll(arr){
+  if(state.role==='super'){
+    if(state.agencyId==='all') return arr;
+    return arr.filter(x=>x.agencyId===state.agencyId);
+  }
+  return arr.filter(x=>x.agencyId===state.agencyId);
+}
+
+/* ---------- RENDER ROUTER ---------- */
+function render(){
+  const c = document.getElementById('content');
+  switch(state.currentView){
+    case 'dashboard': c.innerHTML = viewDashboard(); afterDashboard(); break;
+    case 'agencias': c.innerHTML = viewAgencias(); break;
+    case 'usuarios': c.innerHTML = viewUsuarios(); break;
+    case 'clientes': c.innerHTML = viewClientes(); afterClientes(); break;
+    case 'vendas': c.innerHTML = viewVendas(); afterVendas(); break;
+    case 'controle': c.innerHTML = viewControle(); afterControle(); break;
+    case 'documentos': c.innerHTML = viewDocumentos(); afterDocumentos(); break;
+    case 'contas': c.innerHTML = viewContas(); afterContas(); break;
+    case 'financeiro': c.innerHTML = viewFinanceiro(); break;
+    default: c.innerHTML = '<p>Em construção.</p>';
+  }
+}
+
+/* ============ DASHBOARD ============ */
+function viewDashboard(){
+  const sales = scopedAll(SALES);
+  const clients = scopedAll(CLIENTS);
+  const fin = scopedAll(FINANCE);
+  const totalVendasMes = sales.filter(s=>s.dataVenda.startsWith('2026-07')).reduce((a,s)=>a+s.valor,0);
+  const clientesAtivos = clients.filter(c=>c.status==='ativo').length;
+  const aReceber = fin.filter(f=>f.tipo==='receber' && f.status!=='pago').reduce((a,f)=>a+f.valor,0);
+  const aPagar = fin.filter(f=>f.tipo==='pagar' && f.status!=='pago').reduce((a,f)=>a+f.valor,0);
+
+  const recentSales = [...sales].sort((a,b)=>b.dataVenda.localeCompare(a.dataVenda)).slice(0,5);
+
+  return `
+  <div class="view-header">
+    <div><h2>Olá, ${state.userName.split(' ')[0]} 👋</h2><p class="desc">Aqui está o resumo ${state.role==='super' && state.agencyId==='all' ? 'de todas as agências' : 'da sua agência'} hoje.</p></div>
+  </div>
+  <div class="grid-cards">
+    <div class="stat-card">
+      <div class="top-row"><span class="label">Vendas em julho/2026</span><span class="icon-wrap" style="background:var(--purple-100);color:var(--purple-700);">${icon('bag')}</span></div>
+      <div class="value">${brl(totalVendasMes)}</div>
+      <div class="trend up">▲ 12% vs mês anterior</div>
+    </div>
+    <div class="stat-card">
+      <div class="top-row"><span class="label">Clientes ativos</span><span class="icon-wrap" style="background:var(--orange-100);color:var(--orange-600);">${icon('users')}</span></div>
+      <div class="value">${clientesAtivos}</div>
+      <div class="trend up">▲ 3 novos este mês</div>
+    </div>
+    <div class="stat-card">
+      <div class="top-row"><span class="label">A receber (pendente)</span><span class="icon-wrap" style="background:#DCFCE7;color:var(--success);">${icon('cash')}</span></div>
+      <div class="value">${brl(aReceber)}</div>
+      <div class="trend down">2 títulos em atraso</div>
+    </div>
+    <div class="stat-card">
+      <div class="top-row"><span class="label">A pagar (pendente)</span><span class="icon-wrap" style="background:#FEE2E2;color:var(--danger);">${icon('card')}</span></div>
+      <div class="value">${brl(aPagar)}</div>
+      <div class="trend down">Vence em até 10 dias</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Vendas recentes</h3><button class="btn btn-ghost btn-sm" onclick="state.currentView='vendas'; buildSidebar(); buildTopbar(); render();">Ver todas</button></div>
+    <table>
+      <thead><tr><th>Cliente</th><th>Destino</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead>
+      <tbody>
+        ${recentSales.map(s=>`<tr><td>${s.cliente}</td><td>${s.destino}</td><td>${brl(s.valor)}</td><td>${saleBadge(s.status)}</td><td class="cell-sub">${fmtDate(s.dataVenda)}</td></tr>`).join('') || '<tr><td colspan="5" class="cell-sub">Nenhuma venda registrada.</td></tr>'}
+      </tbody>
+    </table>
+  </div>`;
+}
+function afterDashboard(){}
+
+/* ============ AGÊNCIAS (super admin) ============ */
+function viewAgencias(){
+  return `
+  <div class="view-header">
+    <div><h2>Agências cadastradas</h2><p class="desc">Gerencie as agências que utilizam o Orbis.</p></div>
+    <button class="btn btn-orange" onclick="toast('Cadastro completo de agências entra na próxima fase.','success')">${icon('plus')} Nova agência</button>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Agência</th><th>CNPJ</th><th>Plano</th><th>Cliente desde</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${AGENCIES.map(a=>`<tr>
+          <td><div class="flex-row"><div class="avatar-sm">${initials(a.nome)}</div><b>${a.nome}</b></div></td>
+          <td class="cell-sub">${a.cnpj}</td>
+          <td><span class="badge b-purple">${a.plano}</span></td>
+          <td class="cell-sub">${fmtDate(a.desde)}</td>
+          <td>${a.status==='ativo' ? '<span class="badge b-green">Ativo</span>' : '<span class="badge b-gray">Inativo</span>'}</td>
+          <td><button class="btn btn-ghost btn-sm btn-icon-only" title="Editar">${icon('edit')}</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ============ USUÁRIOS DA AGÊNCIA (gerente) ============ */
+function viewUsuarios(){
+  const users = AGENCY_USERS.filter(u=>u.agencyId===state.agencyId);
+  return `
+  <div class="view-header">
+    <div><h2>Usuários da agência</h2><p class="desc">Controle quem tem acesso ao painel de ${agencyName(state.agencyId)}.</p></div>
+    <button class="btn btn-orange" onclick="toast('Convite de usuário disponível após integração de autenticação.','success')">${icon('plus')} Convidar usuário</button>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${users.map(u=>`<tr>
+          <td><div class="flex-row"><div class="avatar-sm">${initials(u.nome)}</div><b>${u.nome}</b></div></td>
+          <td class="cell-sub">${u.email}</td>
+          <td>${u.papel}</td>
+          <td>${u.status==='ativo' ? '<span class="badge b-green">Ativo</span>' : '<span class="badge b-gray">Inativo</span>'}</td>
+          <td><button class="btn btn-ghost btn-sm btn-icon-only">${icon('edit')}</button></td>
+        </tr>`).join('') || `<tr><td colspan="5" class="cell-sub">Nenhum usuário cadastrado.</td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ============ CLIENTES ============ */
+function viewClientes(){
+  const list = scopedAll(CLIENTS).filter(c=>c.nome.toLowerCase().includes(state.clientSearch.toLowerCase()));
+  return `
+  <div class="view-header">
+    <div><h2>Cadastro de clientes</h2><p class="desc">Base de clientes ${state.role==='super'&&state.agencyId==='all'?'de todas as agências':'da agência'}.</p></div>
+    <button class="btn btn-orange" onclick="openClientModal()">${icon('plus')} Novo cliente</button>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">${icon('search')}<input id="client-search-input" placeholder="Buscar cliente por nome..." value="${state.clientSearch}"></div>
+  </div>
+  <div class="panel">
+    ${list.length ? `<table>
+      <thead><tr><th>Cliente</th><th>Documento</th><th>Contato</th><th>Cidade</th>${state.role==='super'&&state.agencyId==='all'?'<th>Agência</th>':''}<th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${list.map(c=>`<tr>
+          <td><div class="flex-row"><div class="avatar-sm">${initials(c.nome)}</div><b>${c.nome}</b></div></td>
+          <td class="cell-sub">${c.doc}</td>
+          <td><div>${c.tel}</div><div class="cell-sub">${c.email}</div></td>
+          <td>${c.cidade}</td>
+          ${state.role==='super'&&state.agencyId==='all'?`<td class="cell-sub">${agencyName(c.agencyId)}</td>`:''}
+          <td>${c.status==='ativo' ? '<span class="badge b-green">Ativo</span>' : '<span class="badge b-gray">Inativo</span>'}</td>
+          <td><button class="btn btn-ghost btn-sm btn-icon-only" title="Editar">${icon('edit')}</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('users','Nenhum cliente encontrado','Cadastre um novo cliente ou ajuste sua busca.')}
+  </div>`;
+}
+function afterClientes(){
+  const input = document.getElementById('client-search-input');
+  if(input) input.addEventListener('input', (e)=>{ state.clientSearch = e.target.value; render(); document.getElementById('client-search-input').focus(); document.getElementById('client-search-input').setSelectionRange(state.clientSearch.length,state.clientSearch.length); });
+}
+function openClientModal(){
+  openModal(`
+    <div class="modal-box">
+      <div class="modal-head"><h3>Novo cliente</h3><button class="modal-close" onclick="closeModal()">${icon('x')}</button></div>
+      <div class="modal-body">
+        <form id="client-form">
+          <div class="field"><label>Nome completo / Razão social</label><input required id="cf-nome" placeholder="Ex: Marina Costa"></div>
+          <div class="form-row">
+            <div class="field"><label>CPF / CNPJ</label><input required id="cf-doc" placeholder="000.000.000-00"></div>
+            <div class="field"><label>Telefone</label><input required id="cf-tel" placeholder="(11) 90000-0000"></div>
+          </div>
+          <div class="field"><label>E-mail</label><input type="email" required id="cf-email" placeholder="email@cliente.com"></div>
+          <div class="field"><label>Cidade / UF</label><input required id="cf-cidade" placeholder="São Paulo/SP"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-orange" onclick="saveClient()">Salvar cliente</button>
+      </div>
+    </div>`);
+}
+function saveClient(){
+  const nome = document.getElementById('cf-nome').value.trim();
+  const doc = document.getElementById('cf-doc').value.trim();
+  const tel = document.getElementById('cf-tel').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const cidade = document.getElementById('cf-cidade').value.trim();
+  if(!nome||!doc||!tel||!email||!cidade){ toast('Preencha todos os campos.','error'); return; }
+  CLIENTS.push({id:seqClient++, agencyId: state.role==='super'&&state.agencyId==='all' ? 1 : state.agencyId, nome, doc, tel, email, cidade, status:'ativo'});
+  closeModal(); render(); toast('Cliente cadastrado com sucesso!');
+}
+
+/* ============ VENDAS ============ */
+function viewVendas(){
+  let list = scopedAll(SALES);
+  if(state.saleFilter!=='todos') list = list.filter(s=>s.status===state.saleFilter);
+  list = [...list].sort((a,b)=>b.dataVenda.localeCompare(a.dataVenda));
+  return `
+  <div class="view-header">
+    <div><h2>Vendas</h2><p class="desc">Registre e acompanhe as vendas de pacotes e serviços.</p></div>
+    <button class="btn btn-orange" onclick="openSaleModal()">${icon('plus')} Nova venda</button>
+  </div>
+  <div class="toolbar">
+    <select class="filter-select" id="sale-filter">
+      <option value="todos" ${state.saleFilter==='todos'?'selected':''}>Todos os status</option>
+      <option value="orcamento" ${state.saleFilter==='orcamento'?'selected':''}>Orçamento</option>
+      <option value="confirmado" ${state.saleFilter==='confirmado'?'selected':''}>Confirmado</option>
+      <option value="pago" ${state.saleFilter==='pago'?'selected':''}>Pago</option>
+      <option value="concluido" ${state.saleFilter==='concluido'?'selected':''}>Concluído</option>
+      <option value="cancelado" ${state.saleFilter==='cancelado'?'selected':''}>Cancelado</option>
+    </select>
+  </div>
+  <div class="panel">
+    ${list.length ? `<table>
+      <thead><tr><th>Cliente</th><th>Destino</th><th>Viagem</th><th>Valor</th><th>Pagamento</th><th>Vendedor</th><th>Status</th></tr></thead>
+      <tbody>
+        ${list.map(s=>`<tr>
+          <td><b>${s.cliente}</b></td><td>${s.destino}</td><td class="cell-sub">${fmtDate(s.dataViagem)}</td>
+          <td><b>${brl(s.valor)}</b></td><td class="cell-sub">${s.forma}</td><td class="cell-sub">${s.vendedor}</td>
+          <td>${saleBadge(s.status)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('bag','Nenhuma venda encontrada','Ajuste o filtro ou registre uma nova venda.')}
+  </div>`;
+}
+function afterVendas(){
+  const sel = document.getElementById('sale-filter');
+  if(sel) sel.addEventListener('change',(e)=>{ state.saleFilter = e.target.value; render(); });
+}
+function openSaleModal(){
+  const clients = scopedAll(CLIENTS);
+  openModal(`
+    <div class="modal-box">
+      <div class="modal-head"><h3>Nova venda</h3><button class="modal-close" onclick="closeModal()">${icon('x')}</button></div>
+      <div class="modal-body">
+        <form id="sale-form">
+          <div class="field"><label>Cliente</label>
+            <select id="sf-cliente">${clients.map(c=>`<option value="${c.nome}">${c.nome}</option>`).join('') || '<option>Cadastre um cliente primeiro</option>'}</select>
+          </div>
+          <div class="field"><label>Destino</label><input required id="sf-destino" placeholder="Ex: Cancún, México"></div>
+          <div class="form-row">
+            <div class="field"><label>Data da viagem</label><input type="date" required id="sf-data"></div>
+            <div class="field"><label>Valor total (R$)</label><input type="number" min="0" step="0.01" required id="sf-valor" placeholder="0,00"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Forma de pagamento</label>
+              <select id="sf-forma"><option>Pix</option><option>Boleto</option><option>Cartão 3x</option><option>Cartão 6x</option><option>Cartão 10x</option><option>Cartão 12x</option></select>
+            </div>
+            <div class="field"><label>Status inicial</label>
+              <select id="sf-status"><option value="orcamento">Orçamento</option><option value="confirmado">Confirmado</option><option value="pago">Pago</option></select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-orange" onclick="saveSale()">Registrar venda</button>
+      </div>
+    </div>`);
+}
+function saveSale(){
+  const cliente = document.getElementById('sf-cliente').value;
+  const destino = document.getElementById('sf-destino').value.trim();
+  const dataViagem = document.getElementById('sf-data').value;
+  const valor = parseFloat(document.getElementById('sf-valor').value);
+  const forma = document.getElementById('sf-forma').value;
+  const status = document.getElementById('sf-status').value;
+  if(!cliente||!destino||!dataViagem||!valor){ toast('Preencha todos os campos.','error'); return; }
+  SALES.push({id:seqSale++, agencyId: state.role==='super'&&state.agencyId==='all' ? 1 : state.agencyId, cliente, destino, dataViagem, valor, forma, status, vendedor:state.userName, dataVenda:'2026-07-20'});
+  closeModal(); render(); toast('Venda registrada com sucesso!');
+}
+
+/* ============ CONTROLE DE VENDAS (kanban) ============ */
+const KANBAN_COLS = [
+  {id:'orcamento', label:'Orçamento'}, {id:'confirmado', label:'Confirmado'}, {id:'pago', label:'Pago'},
+  {id:'concluido', label:'Concluído'}, {id:'cancelado', label:'Cancelado'}
+];
+function viewControle(){
+  const list = scopedAll(SALES);
+  return `
+  <div class="view-header">
+    <div><h2>Controle de vendas</h2><p class="desc">Arraste os cartões entre as colunas para atualizar o status de cada venda.</p></div>
+  </div>
+  <div class="kanban" id="kanban-board">
+    ${KANBAN_COLS.map(col=>{
+      const items = list.filter(s=>s.status===col.id);
+      return `<div class="kanban-col" data-status="${col.id}">
+        <div class="kanban-col-head"><span class="t">${col.label}</span><span class="count">${items.length}</span></div>
+        ${items.map(s=>`<div class="kanban-card" draggable="true" data-id="${s.id}">
+          <div class="kc-name">${s.cliente}</div>
+          <div class="kc-dest">${s.destino}</div>
+          <div class="kc-value">${brl(s.valor)}</div>
+        </div>`).join('')}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function afterControle(){
+  const board = document.getElementById('kanban-board');
+  if(!board) return;
+  let draggedId = null;
+  board.querySelectorAll('.kanban-card').forEach(card=>{
+    card.addEventListener('dragstart', ()=>{ draggedId = parseInt(card.dataset.id,10); card.classList.add('dragging'); });
+    card.addEventListener('dragend', ()=>{ card.classList.remove('dragging'); });
+  });
+  board.querySelectorAll('.kanban-col').forEach(col=>{
+    col.addEventListener('dragover', (e)=>{ e.preventDefault(); col.classList.add('drop-hover'); });
+    col.addEventListener('dragleave', ()=>{ col.classList.remove('drop-hover'); });
+    col.addEventListener('drop', (e)=>{
+      e.preventDefault(); col.classList.remove('drop-hover');
+      const sale = SALES.find(s=>s.id===draggedId);
+      if(sale){ sale.status = col.dataset.status; render(); toast('Status da venda atualizado!'); }
+    });
+  });
+}
+
+/* ============ CONTAS A PAGAR/RECEBER ============ */
+function viewContas(){
+  if(state.role==='usuario') return lockedView();
+  const tab = state.finTab || 'receber';
+  const list = scopedAll(FINANCE).filter(f=>f.tipo===tab);
+  const totalPend = list.filter(f=>f.status!=='pago').reduce((a,f)=>a+f.valor,0);
+  return `
+  <div class="view-header">
+    <div><h2>Contas a pagar e a receber</h2><p class="desc">Acompanhe vencimentos e mantenha o caixa em dia.</p></div>
+    <button class="btn btn-orange" onclick="openFinanceModal('${tab}')">${icon('plus')} Novo lançamento</button>
+  </div>
+  <div class="tabs-line" id="fin-tabs">
+    <button data-tab="receber" class="${tab==='receber'?'active':''}">A receber</button>
+    <button data-tab="pagar" class="${tab==='pagar'?'active':''}">A pagar</button>
+  </div>
+  <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(200px,240px));">
+    <div class="stat-card"><div class="label">Total pendente (${tab==='receber'?'a receber':'a pagar'})</div><div class="value">${brl(totalPend)}</div></div>
+  </div>
+  <div class="panel">
+    ${list.length ? `<table>
+      <thead><tr><th>Descrição</th><th>Categoria</th><th>Vencimento</th><th>Valor</th><th>Status</th></tr></thead>
+      <tbody>
+        ${[...list].sort((a,b)=>a.venc.localeCompare(b.venc)).map(f=>`<tr>
+          <td>${f.desc}</td><td class="cell-sub">${f.cat}</td><td class="cell-sub">${fmtDate(f.venc)}</td>
+          <td><b>${brl(f.valor)}</b></td><td>${financeBadge(f.status)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('card','Nenhum lançamento','Adicione um novo lançamento financeiro.')}
+  </div>`;
+}
+function afterContas(){
+  const tabs = document.getElementById('fin-tabs');
+  if(!tabs) return;
+  tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ state.finTab = b.dataset.tab; render(); }));
+}
+function openFinanceModal(tab){
+  openModal(`
+    <div class="modal-box">
+      <div class="modal-head"><h3>Novo lançamento — ${tab==='receber'?'a receber':'a pagar'}</h3><button class="modal-close" onclick="closeModal()">${icon('x')}</button></div>
+      <div class="modal-body">
+        <form id="fin-form">
+          <div class="field"><label>Descrição</label><input required id="ff-desc" placeholder="Ex: Comissão / Fornecedor / Parcela venda"></div>
+          <div class="form-row">
+            <div class="field"><label>Categoria</label><input required id="ff-cat" placeholder="Ex: Comissões"></div>
+            <div class="field"><label>Valor (R$)</label><input type="number" min="0" step="0.01" required id="ff-valor"></div>
+          </div>
+          <div class="field"><label>Vencimento</label><input type="date" required id="ff-venc"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-orange" onclick="saveFinance('${tab}')">Salvar lançamento</button>
+      </div>
+    </div>`);
+}
+function saveFinance(tab){
+  const desc = document.getElementById('ff-desc').value.trim();
+  const cat = document.getElementById('ff-cat').value.trim();
+  const valor = parseFloat(document.getElementById('ff-valor').value);
+  const venc = document.getElementById('ff-venc').value;
+  if(!desc||!cat||!valor||!venc){ toast('Preencha todos os campos.','error'); return; }
+  FINANCE.push({id:seqFinance++, agencyId: state.role==='super'&&state.agencyId==='all' ? 1 : state.agencyId, tipo:tab, desc, valor, venc, status:'pendente', cat});
+  closeModal(); render(); toast('Lançamento salvo com sucesso!');
+}
+
+/* ============ FINANCEIRO (visão geral) ============ */
+function viewFinanceiro(){
+  if(state.role==='usuario') return lockedView();
+  const fin = scopedAll(FINANCE);
+  const entradas = fin.filter(f=>f.tipo==='receber' && f.status==='pago').reduce((a,f)=>a+f.valor,0) + 34200;
+  const saidas = fin.filter(f=>f.tipo==='pagar' && f.status==='pago').reduce((a,f)=>a+f.valor,0) + 18900;
+  const saldo = entradas - saidas;
+  const months = [['Fev',28,19],['Mar',31,22],['Abr',35,24],['Mai',38,21],['Jun',41,26],['Jul',entradas/1000,saidas/1000]];
+  const maxV = Math.max(...months.flatMap(m=>[m[1],m[2]]));
+  return `
+  <div class="view-header">
+    <div><h2>Financeiro</h2><p class="desc">Panorama do fluxo de caixa da agência.</p></div>
+  </div>
+  <div class="grid-cards">
+    <div class="stat-card"><div class="label">Saldo em caixa</div><div class="value" style="color:var(--purple-700)">${brl(saldo)}</div></div>
+    <div class="stat-card"><div class="label">Entradas (mês)</div><div class="value" style="color:var(--success)">${brl(entradas)}</div></div>
+    <div class="stat-card"><div class="label">Saídas (mês)</div><div class="value" style="color:var(--danger)">${brl(saidas)}</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Receita x Despesa (últimos 6 meses)</h3></div>
+    <div class="bars">
+      ${months.map(m=>`<div class="bar-group">
+        <div class="bar-pair">
+          <div class="bar receita" style="height:${(m[1]/maxV*140).toFixed(0)}px" title="Receita"></div>
+          <div class="bar despesa" style="height:${(m[2]/maxV*140).toFixed(0)}px" title="Despesa"></div>
+        </div>
+        <div class="bar-label">${m[0]}</div>
+      </div>`).join('')}
+    </div>
+    <div class="legend"><span><i style="background:var(--purple-600)"></i>Receita</span><span><i style="background:var(--orange-500)"></i>Despesa</span></div>
+  </div>`;
+}
+
+/* ============ DOCUMENTOS ============ */
+function viewDocumentos(){
+  const clients = scopedAll(CLIENTS);
+  const activeClientId = state.docClientId || (clients[0] && clients[0].id);
+  const client = clients.find(c=>c.id===activeClientId);
+  const docs = client ? DOCS.filter(d=>d.agencyId===client.agencyId && d.cliente===client.nome) : [];
+  return `
+  <div class="view-header">
+    <div><h2>Upload de documentos</h2><p class="desc">Vouchers, passaportes e documentos vinculados a cada cliente.</p></div>
+  </div>
+  <div class="panel">
+    <div class="field" style="max-width:320px;">
+      <label>Selecione o cliente</label>
+      <select id="doc-client-select">${clients.map(c=>`<option value="${c.id}" ${c.id===activeClientId?'selected':''}>${c.nome}</option>`).join('') || '<option>Nenhum cliente cadastrado</option>'}</select>
+    </div>
+    <div class="dropzone" id="dropzone">
+      ${icon('upload')}
+      <div class="dz-title">Arraste arquivos aqui ou clique para selecionar</div>
+      <div class="dz-sub">PDF, JPG ou PNG — máx. 10MB por arquivo</div>
+      <input type="file" id="file-input" multiple style="display:none;">
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Documentos de ${client ? client.nome : '—'}</h3></div>
+    <div id="doc-list">
+      ${docs.length ? docs.map(d=>`<div class="doc-row">
+        <div class="doc-icon">${icon('file')}</div>
+        <div class="doc-info"><div class="n">${d.nome}</div><div class="m">${d.tipo} · enviado em ${fmtDate(d.data)}</div></div>
+        <button class="btn btn-ghost btn-sm btn-icon-only" onclick="removeDoc(${d.id})">${icon('trash')}</button>
+      </div>`).join('') : emptyState('inbox','Nenhum documento enviado','Envie o primeiro documento deste cliente.')}
+    </div>
+  </div>`;
+}
+function afterDocumentos(){
+  const sel = document.getElementById('doc-client-select');
+  if(sel) sel.addEventListener('change', (e)=>{ state.docClientId = parseInt(e.target.value,10); render(); });
+
+  const dz = document.getElementById('dropzone');
+  const input = document.getElementById('file-input');
+  if(!dz) return;
+  dz.addEventListener('click', ()=>input.click());
+  ['dragenter','dragover'].forEach(evt=>dz.addEventListener(evt,(e)=>{ e.preventDefault(); dz.classList.add('drag-over'); }));
+  ['dragleave','drop'].forEach(evt=>dz.addEventListener(evt,(e)=>{ e.preventDefault(); dz.classList.remove('drag-over'); }));
+  dz.addEventListener('drop',(e)=>{ handleFiles(e.dataTransfer.files); });
+  input.addEventListener('change',(e)=>{ handleFiles(e.target.files); });
+}
+function handleFiles(files){
+  const clients = scopedAll(CLIENTS);
+  const client = clients.find(c=>c.id===(state.docClientId || (clients[0]&&clients[0].id)));
+  if(!client){ toast('Cadastre um cliente antes de enviar documentos.','error'); return; }
+  Array.from(files).forEach(f=>{
+    DOCS.push({id:seqDoc++, agencyId:client.agencyId, cliente:client.nome, tipo:'Documento', nome:f.name, data:'2026-07-20'});
+  });
+  render();
+  toast(files.length>1 ? 'Documentos enviados com sucesso!' : 'Documento enviado com sucesso!');
+}
+function removeDoc(id){ DOCS = DOCS.filter(d=>d.id!==id); render(); toast('Documento removido.'); }
+
+/* ---------- SHARED PARTIALS ---------- */
+function emptyState(iconName,title,sub){
+  return `<div class="empty-state">${icon(iconName)}<div class="t">${title}</div><div>${sub}</div></div>`;
+}
+function lockedView(){
+  return `<div class="panel"><div class="locked-panel">${icon('lock')}<div class="t" style="font-weight:700;color:var(--ink-600);margin-bottom:4px;">Acesso restrito</div><div>Este módulo está disponível para gerentes e administradores da agência.</div></div></div>`;
+}
+</script>
+</body>
+</html>
