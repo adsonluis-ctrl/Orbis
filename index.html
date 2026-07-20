@@ -343,6 +343,8 @@ tbody tr:last-child td{border-bottom:none;}
 .flex-row{display:flex;align-items:center;gap:10px;}
 .locked-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px;color:var(--ink-400);text-align:center;}
 .locked-panel svg{width:40px;height:40px;margin-bottom:14px;color:var(--purple-500);opacity:0.6;}
+.info-banner{display:flex;align-items:center;gap:12px;background:var(--purple-100);color:var(--purple-700);padding:13px 16px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5;margin-bottom:18px;}
+.info-banner svg{width:20px;height:20px;flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -480,12 +482,14 @@ const AGENCIES = [
 ];
 
 let CLIENTS = [
-  {id:1, agencyId:1, nome:'Marina Costa', doc:'321.654.987-00', tel:'(11) 98221-3344', email:'marina.costa@email.com', cidade:'São Paulo/SP', status:'ativo'},
-  {id:2, agencyId:1, nome:'Rafael Andrade', doc:'112.334.556-77', tel:'(11) 97654-2211', email:'rafael.andrade@email.com', cidade:'Campinas/SP', status:'ativo'},
-  {id:3, agencyId:1, nome:'Empresa Delta Ltda', doc:'44.556.223/0001-09', tel:'(11) 3322-1100', email:'contato@delta.com.br', cidade:'São Paulo/SP', status:'ativo'},
-  {id:4, agencyId:2, nome:'Juliana Prado', doc:'987.221.334-00', tel:'(91) 98877-1122', email:'ju.prado@email.com', cidade:'Belém/PA', status:'ativo'},
-  {id:5, agencyId:2, nome:'Carlos Menezes', doc:'556.223.114-88', tel:'(91) 99211-3345', email:'carlos.mnz@email.com', cidade:'Manaus/AM', status:'inativo'},
-  {id:6, agencyId:3, nome:'Beatriz Lima', doc:'223.112.887-45', tel:'(85) 98123-6677', email:'bia.lima@email.com', cidade:'Fortaleza/CE', status:'ativo'},
+  {id:1, agencyId:1, nome:'Marina Costa', doc:'321.654.987-00', tel:'(11) 98221-3344', email:'marina.costa@email.com', cidade:'São Paulo/SP', status:'ativo', origem:'manual'},
+  {id:2, agencyId:1, nome:'Rafael Andrade', doc:'112.334.556-77', tel:'(11) 97654-2211', email:'rafael.andrade@email.com', cidade:'Campinas/SP', status:'ativo', origem:'manual'},
+  {id:3, agencyId:1, nome:'Empresa Delta Ltda', doc:'44.556.223/0001-09', tel:'(11) 3322-1100', email:'contato@delta.com.br', cidade:'São Paulo/SP', status:'ativo', origem:'manual'},
+  {id:4, agencyId:2, nome:'Juliana Prado', doc:'987.221.334-00', tel:'(91) 98877-1122', email:'ju.prado@email.com', cidade:'Belém/PA', status:'ativo', origem:'manual'},
+  {id:5, agencyId:2, nome:'Carlos Menezes', doc:'556.223.114-88', tel:'(91) 99211-3345', email:'carlos.mnz@email.com', cidade:'Manaus/AM', status:'inativo', origem:'manual'},
+  {id:6, agencyId:3, nome:'Beatriz Lima', doc:'223.112.887-45', tel:'(85) 98123-6677', email:'bia.lima@email.com', cidade:'Fortaleza/CE', status:'ativo', origem:'manual'},
+  {id:7, agencyId:1, nome:'Fernanda Ribeiro', doc:'Pendente', tel:'Pendente', email:'pendente@completar.com', cidade:'A definir', status:'ativo', origem:'operadora'},
+  {id:8, agencyId:2, nome:'Diego Martins', doc:'Pendente', tel:'Pendente', email:'pendente@completar.com', cidade:'A definir', status:'ativo', origem:'operadora'},
 ];
 
 let SALES = [
@@ -535,7 +539,12 @@ let AGENCY_USERS = [
   {id:4, agencyId:3, nome:'Lucas Melo', email:'lucas.melo@orbis.com.br', papel:'Vendedor', status:'inativo'},
 ];
 
-let seqSale = 109, seqClient = 7, seqFinance = 210, seqDoc = 305;
+let ORCAMENTOS = [
+  {id:1, agencyId:1, cliente:'Fernanda Ribeiro', destino:'Bariloche, Argentina', operadora:'CVC Operadora', valorEstimado:15300, dataCotacao:'2026-07-18', validade:'2026-07-25', status:'novo'},
+  {id:2, agencyId:2, cliente:'Diego Martins', destino:'Ushuaia, Argentina', operadora:'Schultz Operadora', valorEstimado:8900, dataCotacao:'2026-07-19', validade:'2026-07-26', status:'novo'},
+];
+
+let seqSale = 109, seqClient = 9, seqFinance = 210, seqDoc = 305, seqOrcamento = 3;
 
 /* ---------- STATE ---------- */
 const state = {
@@ -559,6 +568,7 @@ const NAV = [
   ]},
   {section:'Operação', items:[
     {id:'clientes', label:'Cadastro de clientes', icon:'users', roles:['super','gerente','usuario']},
+    {id:'orcamentos', label:'Orçamentos', icon:'inbox', roles:['super','gerente','usuario']},
     {id:'vendas', label:'Vendas', icon:'bag', roles:['super','gerente','usuario']},
     {id:'controle', label:'Controle de vendas', icon:'columns', roles:['super','gerente','usuario']},
   ]},
@@ -571,7 +581,7 @@ const NAV = [
 const ROLE_LABEL = {super:'Super Administrador', gerente:'Gerente da agência', usuario:'Usuário da agência'};
 const VIEW_TITLE = {
   dashboard:'Dashboard', agencias:'Agências', usuarios:'Usuários da agência', clientes:'Cadastro de clientes',
-  vendas:'Vendas', controle:'Controle de vendas', contas:'Contas a pagar/receber', financeiro:'Financeiro'
+  orcamentos:'Orçamentos', vendas:'Vendas', controle:'Controle de vendas', contas:'Contas a pagar/receber', financeiro:'Financeiro'
 };
 
 /* ---------- HELPERS ---------- */
@@ -697,6 +707,7 @@ function render(){
     case 'agencias': c.innerHTML = viewAgencias(); break;
     case 'usuarios': c.innerHTML = viewUsuarios(); break;
     case 'clientes': c.innerHTML = viewClientes(); afterClientes(); break;
+    case 'orcamentos': c.innerHTML = viewOrcamentos(); afterOrcamentos(); break;
     case 'vendas': c.innerHTML = viewVendas(); afterVendas(); break;
     case 'controle': c.innerHTML = viewControle(); afterControle(); break;
     case 'contas': c.innerHTML = viewContas(); afterContas(); break;
@@ -710,6 +721,7 @@ function viewDashboard(){
   const sales = scopedAll(SALES);
   const clients = scopedAll(CLIENTS);
   const fin = scopedAll(FINANCE);
+  const orcamentosAbertos = scopedAll(ORCAMENTOS).filter(o=>o.status==='novo').length;
   const totalVendasMes = sales.filter(s=>s.dataVenda.startsWith('2026-07')).reduce((a,s)=>a+s.valor,0);
   const clientesAtivos = clients.filter(c=>c.status==='ativo').length;
   const aReceber = fin.filter(f=>f.tipo==='receber' && f.status!=='pago').reduce((a,f)=>a+f.valor,0);
@@ -722,6 +734,11 @@ function viewDashboard(){
     <div><h2>Olá, ${state.userName.split(' ')[0]} 👋</h2><p class="desc">Aqui está o resumo ${state.role==='super' && state.agencyId==='all' ? 'de todas as agências' : 'da sua agência'} hoje.</p></div>
   </div>
   <div class="grid-cards">
+    <div class="stat-card">
+      <div class="top-row"><span class="label">Orçamentos em aberto</span><span class="icon-wrap" style="background:var(--purple-100);color:var(--purple-700);">${icon('inbox')}</span></div>
+      <div class="value">${orcamentosAbertos}</div>
+      <div class="trend up">Vindos das operadoras</div>
+    </div>
     <div class="stat-card">
       <div class="top-row"><span class="label">Vendas em julho/2026</span><span class="icon-wrap" style="background:var(--purple-100);color:var(--purple-700);">${icon('bag')}</span></div>
       <div class="value">${brl(totalVendasMes)}</div>
@@ -1024,6 +1041,154 @@ function handleFilesForClient(files, client){
   });
   render();
   toast(files.length>1 ? 'Documentos enviados com sucesso!' : 'Documento enviado com sucesso!');
+}
+
+/* ============ ORÇAMENTOS (cotações puxadas das operadoras) ============ */
+const QUOTE_NAMES = ['Fernanda Ribeiro','Diego Martins','Camila Torres','Roberto Alves','Patrícia Nunes','Igor Salles','Larissa Prado','Thiago Barros','Vanessa Cardoso','Eduardo Ramos'];
+const QUOTE_DESTS = ['Bariloche, Argentina','Ushuaia, Argentina','Santiago, Chile','Cartagena, Colômbia','Miami, EUA','Paris, França','Roma, Itália','Praia do Forte, BR','Foz do Iguaçu, BR','Bonito, BR'];
+const QUOTE_OPERADORAS = ['CVC Operadora','Schultz Operadora','Flytour Operadora','Trend Operadora','Iberostar Operadora'];
+function randomPick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randomBetween(min,max){ return Math.floor(Math.random()*(max-min)+min); }
+function addDays(dateStr, days){ const d = new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+
+function orcamentoBadge(status){
+  const map = {novo:['b-orange','Novo'], convertido:['b-green','Convertido em venda'], expirado:['b-gray','Descartado']};
+  const m = map[status]||['b-gray',status];
+  return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+
+function viewOrcamentos(){
+  const list = [...scopedAll(ORCAMENTOS)].sort((a,b)=>b.dataCotacao.localeCompare(a.dataCotacao));
+  return `
+  <div class="view-header">
+    <div><h2>Orçamentos</h2><p class="desc">Cotações recebidas das operadoras parceiras.</p></div>
+    <button class="btn btn-orange" id="btn-simular-cotacao">${icon('plus')} Simular cotação da operadora</button>
+  </div>
+  <div class="info-banner">${icon('inbox')} Esta aba ainda funciona em modo simulado. Quando a API de cada operadora for conectada, as cotações vão cair aqui automaticamente — e o cliente já entra cadastrado no Orbis, exatamente como acontece na simulação abaixo.</div>
+  <div class="panel">
+    ${list.length ? `<table>
+      <thead><tr><th>Cliente</th><th>Destino</th><th>Operadora</th><th>Valor estimado</th><th>Cotado em</th><th>Válido até</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${list.map(o=>`<tr>
+          <td><div class="flex-row"><div class="avatar-sm">${initials(o.cliente)}</div><div><b>${o.cliente}</b>${isPendingClient(o)?'<div class="cell-sub" style="color:var(--orange-600);font-weight:700;">Cadastro incompleto</div>':''}</div></div></td>
+          <td>${o.destino}</td>
+          <td class="cell-sub">${o.operadora}</td>
+          <td><b>${brl(o.valorEstimado)}</b></td>
+          <td class="cell-sub">${fmtDate(o.dataCotacao)}</td>
+          <td class="cell-sub">${fmtDate(o.validade)}</td>
+          <td>${orcamentoBadge(o.status)}</td>
+          <td>
+            ${o.status==='novo' ? `
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-orange btn-sm" data-convert="${o.id}">Converter em venda</button>
+                <button class="btn btn-ghost btn-sm" data-viewclient="${o.id}">Ver cliente</button>
+                <button class="btn btn-ghost btn-sm btn-icon-only" title="Descartar" data-discard="${o.id}">${icon('x')}</button>
+              </div>` : `<button class="btn btn-ghost btn-sm" data-viewclient="${o.id}">Ver cliente</button>`}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('inbox','Nenhum orçamento ainda','Simule a chegada de uma cotação da operadora para ver o fluxo funcionando.')}
+  </div>`;
+}
+
+function isPendingClient(o){
+  const client = CLIENTS.find(c=>c.agencyId===o.agencyId && c.nome===o.cliente);
+  return client && client.doc==='Pendente';
+}
+
+function afterOrcamentos(){
+  const btn = document.getElementById('btn-simular-cotacao');
+  if(btn) btn.addEventListener('click', simulateQuote);
+
+  document.querySelectorAll('[data-convert]').forEach(b=>b.addEventListener('click', ()=> openConvertModal(parseInt(b.dataset.convert,10))));
+  document.querySelectorAll('[data-discard]').forEach(b=>b.addEventListener('click', ()=> discardOrcamento(parseInt(b.dataset.discard,10))));
+  document.querySelectorAll('[data-viewclient]').forEach(b=>b.addEventListener('click', ()=>{
+    const o = ORCAMENTOS.find(x=>x.id===parseInt(b.dataset.viewclient,10));
+    const client = CLIENTS.find(c=>c.agencyId===o.agencyId && c.nome===o.cliente);
+    if(client) navigateToClient(client.id);
+  }));
+}
+
+function navigateToClient(clientId){
+  state.currentView = 'clientes';
+  state.clientDetailId = clientId;
+  state.clientDetailTab = 'dados';
+  buildSidebar(); buildTopbar(); render();
+}
+
+function simulateQuote(){
+  const targetAgency = state.role==='super' ? (state.agencyId==='all' ? 1 : state.agencyId) : state.agencyId;
+  let nome = randomPick(QUOTE_NAMES);
+  let attempts = 0;
+  while(CLIENTS.some(c=>c.agencyId===targetAgency && c.nome===nome) && attempts<10){ nome = randomPick(QUOTE_NAMES)+' '+randomBetween(2,99); attempts++; }
+
+  const newClient = {id:seqClient++, agencyId:targetAgency, nome, doc:'Pendente', tel:'Pendente', email:'pendente@completar.com', cidade:'A definir', status:'ativo', origem:'operadora'};
+  CLIENTS.push(newClient);
+
+  const hoje = '2026-07-20';
+  const novoOrcamento = {
+    id:seqOrcamento++, agencyId:targetAgency, cliente:nome, destino:randomPick(QUOTE_DESTS),
+    operadora:randomPick(QUOTE_OPERADORAS), valorEstimado:randomBetween(3000,26000), dataCotacao:hoje,
+    validade:addDays(hoje,7), status:'novo'
+  };
+  ORCAMENTOS.push(novoOrcamento);
+  render();
+  toast('Nova cotação recebida da operadora! Cliente cadastrado automaticamente.');
+}
+
+function openConvertModal(orcamentoId){
+  const o = ORCAMENTOS.find(x=>x.id===orcamentoId);
+  if(!o) return;
+  openModal(`
+    <div class="modal-box">
+      <div class="modal-head"><h3>Converter orçamento em venda</h3><button class="modal-close" onclick="closeModal()">${icon('x')}</button></div>
+      <div class="modal-body">
+        <p class="desc" style="margin-top:0;">Cliente: <b>${o.cliente}</b> · Cotação de ${brl(o.valorEstimado)} via ${o.operadora}</p>
+        <form id="convert-form">
+          <div class="field"><label>Destino</label><input id="cvf-destino" value="${o.destino}" required></div>
+          <div class="form-row">
+            <div class="field"><label>Data da viagem</label><input type="date" id="cvf-data" required></div>
+            <div class="field"><label>Valor final (R$)</label><input type="number" min="0" step="0.01" id="cvf-valor" value="${o.valorEstimado}" required></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Forma de pagamento</label>
+              <select id="cvf-forma"><option>Pix</option><option>Boleto</option><option>Cartão 3x</option><option>Cartão 6x</option><option>Cartão 10x</option><option>Cartão 12x</option></select>
+            </div>
+            <div class="field"><label>Status da venda</label>
+              <select id="cvf-status"><option value="confirmado">Confirmado</option><option value="pago">Pago</option></select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-orange" onclick="saveConvertOrcamento(${o.id})">Confirmar venda</button>
+      </div>
+    </div>`);
+}
+
+function saveConvertOrcamento(orcamentoId){
+  const o = ORCAMENTOS.find(x=>x.id===orcamentoId);
+  if(!o) return;
+  const destino = document.getElementById('cvf-destino').value.trim();
+  const dataViagem = document.getElementById('cvf-data').value;
+  const valor = parseFloat(document.getElementById('cvf-valor').value);
+  const forma = document.getElementById('cvf-forma').value;
+  const status = document.getElementById('cvf-status').value;
+  if(!destino||!dataViagem||!valor){ toast('Preencha todos os campos.','error'); return; }
+
+  SALES.push({id:seqSale++, agencyId:o.agencyId, cliente:o.cliente, destino, dataViagem, valor, forma, status, vendedor:state.userName, dataVenda:'2026-07-20'});
+  o.status = 'convertido';
+  closeModal(); render();
+  toast('Orçamento convertido em venda com sucesso!');
+}
+
+function discardOrcamento(id){
+  const o = ORCAMENTOS.find(x=>x.id===id);
+  if(!o) return;
+  o.status = 'expirado';
+  render();
+  toast('Orçamento descartado.');
 }
 
 /* ============ VENDAS ============ */
