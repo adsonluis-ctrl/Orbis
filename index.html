@@ -377,34 +377,21 @@ tbody tr:last-child td{border-bottom:none;}
         Orbis
       </div>
       <h2>Bem-vindo de volta</h2>
-      <p class="sub">Selecione seu perfil de acesso para continuar.</p>
-
-      <div class="role-tabs" id="role-tabs">
-        <button data-role="super" class="active">Super Admin</button>
-        <button data-role="gerente">Gerente</button>
-        <button data-role="usuario">Usuário</button>
-      </div>
+      <p class="sub">Entre com seu e-mail e senha de acesso.</p>
 
       <form id="login-form">
-        <div class="field" id="agency-field">
-          <label>Agência</label>
-          <select id="agency-select">
-            <option value="1">Orbis Viagens São Paulo</option>
-            <option value="2">Rota Norte Turismo</option>
-            <option value="3">Costa Azul Viagens</option>
-          </select>
-        </div>
         <div class="field">
           <label>E-mail</label>
-          <input type="email" placeholder="voce@agencia.com.br" value="demo@orbis.com.br" required>
+          <input type="email" id="login-email" placeholder="voce@agencia.com.br" value="admin@orbis.com.br" required>
         </div>
         <div class="field">
           <label>Senha</label>
-          <input type="password" placeholder="••••••••" value="123456" required>
+          <input type="password" id="login-senha" placeholder="••••••••" value="123456" required>
         </div>
+        <p id="login-error" class="hidden" style="color:var(--danger);font-size:12.5px;font-weight:600;margin:-8px 0 14px;"></p>
         <button type="submit" class="btn-primary">Entrar no painel</button>
       </form>
-      <p class="demo-note">Este é um ambiente de <strong>demonstração</strong> com dados fictícios. Qualquer e-mail e senha são aceitos.</p>
+      <p class="demo-note">Contas de teste (qualquer senha funciona): <br><strong>admin@orbis.com.br</strong> — Super Admin <br><strong>gerente@orbis.com.br</strong> — Gerente · <strong>usuario@orbis.com.br</strong> — Usuário</p>
     </div>
   </div>
 </div>
@@ -531,6 +518,16 @@ let DOCS = [
   {id:304, agencyId:2, cliente:'Juliana Prado', tipo:'Passaporte', nome:'passaporte_juliana.pdf', data:'2026-06-25'},
 ];
 
+/* Diretório de contas de teste — no futuro isso vem da tabela de usuários do Supabase (auth + perfil/role) */
+const DEMO_USERS = [
+  {email:'admin@orbis.com.br', role:'super', agencyId:null, nome:'Admin Orbis'},
+  {email:'gerente@orbis.com.br', role:'gerente', agencyId:1, nome:'Gerente Orbis SP'},
+  {email:'usuario@orbis.com.br', role:'usuario', agencyId:1, nome:'Ana Souza'},
+  {email:'gerente@rotanorte.com.br', role:'gerente', agencyId:2, nome:'Gerente Rota Norte'},
+  {email:'usuario@rotanorte.com.br', role:'usuario', agencyId:2, nome:'Bruno Reis'},
+  {email:'gerente@costaazul.com.br', role:'gerente', agencyId:3, nome:'Gerente Costa Azul'},
+];
+
 let AGENCY_USERS = [
   {id:1, agencyId:1, nome:'Ana Souza', email:'ana.souza@orbis.com.br', papel:'Vendedora', status:'ativo'},
   {id:2, agencyId:1, nome:'Pedro Lima', email:'pedro.lima@orbis.com.br', papel:'Vendedor', status:'ativo'},
@@ -564,7 +561,6 @@ const NAV = [
     {id:'clientes', label:'Cadastro de clientes', icon:'users', roles:['super','gerente','usuario']},
     {id:'vendas', label:'Vendas', icon:'bag', roles:['super','gerente','usuario']},
     {id:'controle', label:'Controle de vendas', icon:'columns', roles:['super','gerente','usuario']},
-    {id:'documentos', label:'Upload de documentos', icon:'upload', roles:['super','gerente','usuario']},
   ]},
   {section:'Financeiro', items:[
     {id:'contas', label:'Contas a pagar/receber', icon:'card', roles:['super','gerente']},
@@ -575,7 +571,7 @@ const NAV = [
 const ROLE_LABEL = {super:'Super Administrador', gerente:'Gerente da agência', usuario:'Usuário da agência'};
 const VIEW_TITLE = {
   dashboard:'Dashboard', agencias:'Agências', usuarios:'Usuários da agência', clientes:'Cadastro de clientes',
-  vendas:'Vendas', controle:'Controle de vendas', documentos:'Upload de documentos', contas:'Contas a pagar/receber', financeiro:'Financeiro'
+  vendas:'Vendas', controle:'Controle de vendas', contas:'Contas a pagar/receber', financeiro:'Financeiro'
 };
 
 /* ---------- HELPERS ---------- */
@@ -609,20 +605,22 @@ function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
 function openModal(html){ document.getElementById('modal-root').innerHTML = `<div class="modal-overlay" onmousedown="if(event.target===this) closeModal()">${html}</div>`; }
 
 /* ---------- LOGIN ---------- */
-document.getElementById('role-tabs').addEventListener('click', (e)=>{
-  const btn = e.target.closest('button'); if(!btn) return;
-  document.querySelectorAll('#role-tabs button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('agency-field').style.display = (btn.dataset.role==='super') ? 'none' : 'block';
-});
-
 document.getElementById('login-form').addEventListener('submit', (e)=>{
   e.preventDefault();
-  const role = document.querySelector('#role-tabs button.active').dataset.role;
-  const agencyId = parseInt(document.getElementById('agency-select').value,10);
-  state.role = role;
-  state.agencyId = role==='super' ? agencyId : agencyId;
-  state.userName = role==='super' ? 'Admin Orbis' : (role==='gerente' ? 'Gerente(a) '+agencyName(agencyId).split(' ')[0] : 'Usuário '+agencyName(agencyId).split(' ')[0]);
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const errorEl = document.getElementById('login-error');
+  const user = DEMO_USERS.find(u=>u.email.toLowerCase()===email);
+
+  if(!user){
+    errorEl.textContent = 'E-mail não encontrado. Use uma das contas de teste indicadas abaixo.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+  errorEl.classList.add('hidden');
+
+  state.role = user.role;
+  state.agencyId = user.role==='super' ? 'all' : user.agencyId;
+  state.userName = user.nome;
   state.currentView = 'dashboard';
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('app-screen').classList.remove('hidden');
@@ -634,6 +632,7 @@ document.getElementById('login-form').addEventListener('submit', (e)=>{
 document.getElementById('logout-btn').addEventListener('click', ()=>{
   document.getElementById('app-screen').classList.add('hidden');
   document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-error').classList.add('hidden');
 });
 
 /* ---------- SIDEBAR / TOPBAR ---------- */
@@ -700,7 +699,6 @@ function render(){
     case 'clientes': c.innerHTML = viewClientes(); afterClientes(); break;
     case 'vendas': c.innerHTML = viewVendas(); afterVendas(); break;
     case 'controle': c.innerHTML = viewControle(); afterControle(); break;
-    case 'documentos': c.innerHTML = viewDocumentos(); afterDocumentos(); break;
     case 'contas': c.innerHTML = viewContas(); afterContas(); break;
     case 'financeiro': c.innerHTML = viewFinanceiro(); break;
     default: c.innerHTML = '<p>Em construção.</p>';
@@ -806,14 +804,25 @@ function viewUsuarios(){
   </div>`;
 }
 
-/* ============ CLIENTES ============ */
+/* ============ CLIENTES (com abas internas) ============ */
 function viewClientes(){
-  const list = scopedAll(CLIENTS).filter(c=>c.nome.toLowerCase().includes(state.clientSearch.toLowerCase()));
+  if(state.clientDetailId) return viewClienteDetail(state.clientDetailId);
+  const tab = state.clientesTab || 'lista';
   return `
   <div class="view-header">
     <div><h2>Cadastro de clientes</h2><p class="desc">Base de clientes ${state.role==='super'&&state.agencyId==='all'?'de todas as agências':'da agência'}.</p></div>
-    <button class="btn btn-orange" onclick="openClientModal()">${icon('plus')} Novo cliente</button>
   </div>
+  <div class="tabs-line" id="clientes-tabs">
+    <button data-tab="lista" class="${tab==='lista'?'active':''}">Lista de clientes</button>
+    <button data-tab="novo" class="${tab==='novo'?'active':''}">${icon('plus')} Novo cliente</button>
+  </div>
+  ${tab==='lista' ? clientesListHtml() : clienteFormHtml(null)}
+  `;
+}
+
+function clientesListHtml(){
+  const list = scopedAll(CLIENTS).filter(c=>c.nome.toLowerCase().includes(state.clientSearch.toLowerCase()));
+  return `
   <div class="toolbar">
     <div class="search-box">${icon('search')}<input id="client-search-input" placeholder="Buscar cliente por nome..." value="${state.clientSearch}"></div>
   </div>
@@ -821,53 +830,200 @@ function viewClientes(){
     ${list.length ? `<table>
       <thead><tr><th>Cliente</th><th>Documento</th><th>Contato</th><th>Cidade</th>${state.role==='super'&&state.agencyId==='all'?'<th>Agência</th>':''}<th>Status</th><th></th></tr></thead>
       <tbody>
-        ${list.map(c=>`<tr>
+        ${list.map(c=>`<tr class="client-row" data-id="${c.id}">
           <td><div class="flex-row"><div class="avatar-sm">${initials(c.nome)}</div><b>${c.nome}</b></div></td>
           <td class="cell-sub">${c.doc}</td>
           <td><div>${c.tel}</div><div class="cell-sub">${c.email}</div></td>
           <td>${c.cidade}</td>
           ${state.role==='super'&&state.agencyId==='all'?`<td class="cell-sub">${agencyName(c.agencyId)}</td>`:''}
           <td>${c.status==='ativo' ? '<span class="badge b-green">Ativo</span>' : '<span class="badge b-gray">Inativo</span>'}</td>
-          <td><button class="btn btn-ghost btn-sm btn-icon-only" title="Editar">${icon('edit')}</button></td>
+          <td><button class="btn btn-ghost btn-sm" data-open="${c.id}">Ver perfil</button></td>
         </tr>`).join('')}
       </tbody>
     </table>` : emptyState('users','Nenhum cliente encontrado','Cadastre um novo cliente ou ajuste sua busca.')}
   </div>`;
 }
+
+function clienteFormHtml(client){
+  const isEdit = !!client;
+  return `
+  <div class="panel" style="max-width:640px;">
+    <div class="panel-head"><h3>${isEdit ? 'Dados do cliente' : 'Cadastrar novo cliente'}</h3></div>
+    <form id="client-form">
+      <div class="field"><label>Nome completo / Razão social</label><input required id="cf-nome" placeholder="Ex: Marina Costa" value="${isEdit?client.nome:''}"></div>
+      <div class="form-row">
+        <div class="field"><label>CPF / CNPJ</label><input required id="cf-doc" placeholder="000.000.000-00" value="${isEdit?client.doc:''}"></div>
+        <div class="field"><label>Telefone</label><input required id="cf-tel" placeholder="(11) 90000-0000" value="${isEdit?client.tel:''}"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>E-mail</label><input type="email" required id="cf-email" placeholder="email@cliente.com" value="${isEdit?client.email:''}"></div>
+        <div class="field"><label>Cidade / UF</label><input required id="cf-cidade" placeholder="São Paulo/SP" value="${isEdit?client.cidade:''}"></div>
+      </div>
+      ${isEdit ? `<div class="field" style="max-width:200px;"><label>Status</label><select id="cf-status"><option value="ativo" ${client.status==='ativo'?'selected':''}>Ativo</option><option value="inativo" ${client.status==='inativo'?'selected':''}>Inativo</option></select></div>` : ''}
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button type="button" class="btn btn-orange" id="btn-save-client">${isEdit ? 'Salvar alterações' : 'Cadastrar cliente'}</button>
+        ${!isEdit ? `<button type="button" class="btn btn-ghost" id="btn-cancel-client">Cancelar</button>` : ''}
+      </div>
+    </form>
+  </div>`;
+}
+
+function viewClienteDetail(id){
+  const client = CLIENTS.find(c=>c.id===id);
+  if(!client){ state.clientDetailId = null; return viewClientes(); }
+  const tab = state.clientDetailTab || 'dados';
+  const vendas = SALES.filter(s=>s.agencyId===client.agencyId && s.cliente===client.nome).sort((a,b)=>b.dataVenda.localeCompare(a.dataVenda));
+  const docs = DOCS.filter(d=>d.agencyId===client.agencyId && d.cliente===client.nome);
+  return `
+  <div class="view-header">
+    <div>
+      <button class="btn btn-ghost btn-sm" id="btn-back-clientes" style="margin-bottom:12px;">← Voltar para lista</button>
+      <h2 style="margin-bottom:2px;">${client.nome}</h2>
+      <p class="desc">${client.doc} · ${agencyName(client.agencyId)}</p>
+    </div>
+  </div>
+  <div class="tabs-line" id="cliente-detail-tabs">
+    <button data-tab="dados" class="${tab==='dados'?'active':''}">Dados do cliente</button>
+    <button data-tab="documentos" class="${tab==='documentos'?'active':''}">Documentos${docs.length?` <span class="badge b-purple">${docs.length}</span>`:''}</button>
+    <button data-tab="vendas" class="${tab==='vendas'?'active':''}">Orçamentos / Vendas${vendas.length?` <span class="badge b-purple">${vendas.length}</span>`:''}</button>
+  </div>
+  ${tab==='dados' ? clienteFormHtml(client) : ''}
+  ${tab==='documentos' ? clienteDocsHtml(client, docs) : ''}
+  ${tab==='vendas' ? clienteVendasHtml(client, vendas) : ''}
+  `;
+}
+
+function clienteDocsHtml(client, docs){
+  return `
+  <div class="panel">
+    <div class="dropzone" id="dropzone">
+      ${icon('upload')}
+      <div class="dz-title">Arraste arquivos aqui ou clique para selecionar</div>
+      <div class="dz-sub">PDF, JPG ou PNG — máx. 10MB por arquivo</div>
+      <input type="file" id="file-input" multiple style="display:none;">
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Documentos de ${client.nome}</h3></div>
+    <div id="doc-list">
+      ${docs.length ? docs.map(d=>`<div class="doc-row">
+        <div class="doc-icon">${icon('file')}</div>
+        <div class="doc-info"><div class="n">${d.nome}</div><div class="m">${d.tipo} · enviado em ${fmtDate(d.data)}</div></div>
+        <button class="btn btn-ghost btn-sm btn-icon-only" onclick="removeDoc(${d.id})">${icon('trash')}</button>
+      </div>`).join('') : emptyState('inbox','Nenhum documento enviado','Envie o primeiro documento deste cliente.')}
+    </div>
+  </div>`;
+}
+
+function clienteVendasHtml(client, vendas){
+  return `
+  <div class="toolbar" style="justify-content:flex-end;">
+    <button class="btn btn-orange btn-sm" id="btn-nova-venda-cliente">${icon('plus')} Nova venda para este cliente</button>
+  </div>
+  <div class="panel">
+    ${vendas.length ? `<table>
+      <thead><tr><th>Destino</th><th>Viagem</th><th>Valor</th><th>Pagamento</th><th>Vendedor</th><th>Status</th></tr></thead>
+      <tbody>
+        ${vendas.map(s=>`<tr><td>${s.destino}</td><td class="cell-sub">${fmtDate(s.dataViagem)}</td><td><b>${brl(s.valor)}</b></td><td class="cell-sub">${s.forma}</td><td class="cell-sub">${s.vendedor}</td><td>${saleBadge(s.status)}</td></tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('bag','Nenhum orçamento ou venda ainda','Quando uma cotação da operadora entrar ou uma venda for registrada para este cliente, ela aparecerá aqui.')}
+  </div>`;
+}
+
 function afterClientes(){
+  if(state.clientDetailId){ afterClienteDetail(); return; }
+
+  const tabs = document.getElementById('clientes-tabs');
+  if(tabs) tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ state.clientesTab = b.dataset.tab; render(); }));
+
   const input = document.getElementById('client-search-input');
-  if(input) input.addEventListener('input', (e)=>{ state.clientSearch = e.target.value; render(); document.getElementById('client-search-input').focus(); document.getElementById('client-search-input').setSelectionRange(state.clientSearch.length,state.clientSearch.length); });
+  if(input) input.addEventListener('input', (e)=>{
+    state.clientSearch = e.target.value; render();
+    const i = document.getElementById('client-search-input');
+    if(i){ i.focus(); i.setSelectionRange(state.clientSearch.length, state.clientSearch.length); }
+  });
+
+  document.querySelectorAll('.client-row').forEach(row=>{
+    row.addEventListener('click', (e)=>{
+      if(e.target.closest('[data-open]')) return;
+      openClienteDetail(parseInt(row.dataset.id,10));
+    });
+  });
+  document.querySelectorAll('[data-open]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openClienteDetail(parseInt(btn.dataset.open,10)));
+  });
+
+  const cancelBtn = document.getElementById('btn-cancel-client');
+  if(cancelBtn) cancelBtn.addEventListener('click', ()=>{ state.clientesTab = 'lista'; render(); });
+
+  const saveBtn = document.getElementById('btn-save-client');
+  if(saveBtn) saveBtn.addEventListener('click', ()=> saveClientForm(null));
 }
-function openClientModal(){
-  openModal(`
-    <div class="modal-box">
-      <div class="modal-head"><h3>Novo cliente</h3><button class="modal-close" onclick="closeModal()">${icon('x')}</button></div>
-      <div class="modal-body">
-        <form id="client-form">
-          <div class="field"><label>Nome completo / Razão social</label><input required id="cf-nome" placeholder="Ex: Marina Costa"></div>
-          <div class="form-row">
-            <div class="field"><label>CPF / CNPJ</label><input required id="cf-doc" placeholder="000.000.000-00"></div>
-            <div class="field"><label>Telefone</label><input required id="cf-tel" placeholder="(11) 90000-0000"></div>
-          </div>
-          <div class="field"><label>E-mail</label><input type="email" required id="cf-email" placeholder="email@cliente.com"></div>
-          <div class="field"><label>Cidade / UF</label><input required id="cf-cidade" placeholder="São Paulo/SP"></div>
-        </form>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
-        <button class="btn btn-orange" onclick="saveClient()">Salvar cliente</button>
-      </div>
-    </div>`);
+
+function openClienteDetail(id){
+  state.clientDetailId = id;
+  state.clientDetailTab = 'dados';
+  render();
 }
-function saveClient(){
+
+function afterClienteDetail(){
+  const back = document.getElementById('btn-back-clientes');
+  if(back) back.addEventListener('click', ()=>{ state.clientDetailId = null; render(); });
+
+  const tabs = document.getElementById('cliente-detail-tabs');
+  if(tabs) tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ state.clientDetailTab = b.dataset.tab; render(); }));
+
+  const saveBtn = document.getElementById('btn-save-client');
+  if(saveBtn) saveBtn.addEventListener('click', ()=> saveClientForm(state.clientDetailId));
+
+  const novaVendaBtn = document.getElementById('btn-nova-venda-cliente');
+  if(novaVendaBtn) novaVendaBtn.addEventListener('click', ()=>{
+    const client = CLIENTS.find(c=>c.id===state.clientDetailId);
+    openSaleModal(client ? client.nome : null);
+  });
+
+  const dz = document.getElementById('dropzone');
+  if(dz){
+    const input = document.getElementById('file-input');
+    const client = CLIENTS.find(c=>c.id===state.clientDetailId);
+    dz.addEventListener('click', ()=>input.click());
+    ['dragenter','dragover'].forEach(evt=>dz.addEventListener(evt,(e)=>{ e.preventDefault(); dz.classList.add('drag-over'); }));
+    ['dragleave','drop'].forEach(evt=>dz.addEventListener(evt,(e)=>{ e.preventDefault(); dz.classList.remove('drag-over'); }));
+    dz.addEventListener('drop',(e)=>{ handleFilesForClient(e.dataTransfer.files, client); });
+    input.addEventListener('change',(e)=>{ handleFilesForClient(e.target.files, client); });
+  }
+}
+
+function saveClientForm(id){
   const nome = document.getElementById('cf-nome').value.trim();
   const doc = document.getElementById('cf-doc').value.trim();
   const tel = document.getElementById('cf-tel').value.trim();
   const email = document.getElementById('cf-email').value.trim();
   const cidade = document.getElementById('cf-cidade').value.trim();
   if(!nome||!doc||!tel||!email||!cidade){ toast('Preencha todos os campos.','error'); return; }
-  CLIENTS.push({id:seqClient++, agencyId: state.role==='super'&&state.agencyId==='all' ? 1 : state.agencyId, nome, doc, tel, email, cidade, status:'ativo'});
-  closeModal(); render(); toast('Cliente cadastrado com sucesso!');
+
+  if(id){
+    const client = CLIENTS.find(c=>c.id===id);
+    const statusEl = document.getElementById('cf-status');
+    client.nome = nome; client.doc = doc; client.tel = tel; client.email = email; client.cidade = cidade;
+    if(statusEl) client.status = statusEl.value;
+    toast('Dados do cliente atualizados!');
+    render();
+  } else {
+    const newClient = {id:seqClient++, agencyId: state.role==='super'&&state.agencyId==='all' ? 1 : state.agencyId, nome, doc, tel, email, cidade, status:'ativo'};
+    CLIENTS.push(newClient);
+    toast('Cliente cadastrado com sucesso!');
+    openClienteDetail(newClient.id);
+  }
+}
+
+function handleFilesForClient(files, client){
+  if(!client){ toast('Cliente não encontrado.','error'); return; }
+  Array.from(files).forEach(f=>{
+    DOCS.push({id:seqDoc++, agencyId:client.agencyId, cliente:client.nome, tipo:'Documento', nome:f.name, data:'2026-07-20'});
+  });
+  render();
+  toast(files.length>1 ? 'Documentos enviados com sucesso!' : 'Documento enviado com sucesso!');
 }
 
 /* ============ VENDAS ============ */
@@ -907,7 +1063,7 @@ function afterVendas(){
   const sel = document.getElementById('sale-filter');
   if(sel) sel.addEventListener('change',(e)=>{ state.saleFilter = e.target.value; render(); });
 }
-function openSaleModal(){
+function openSaleModal(prefillCliente){
   const clients = scopedAll(CLIENTS);
   openModal(`
     <div class="modal-box">
@@ -915,7 +1071,7 @@ function openSaleModal(){
       <div class="modal-body">
         <form id="sale-form">
           <div class="field"><label>Cliente</label>
-            <select id="sf-cliente">${clients.map(c=>`<option value="${c.nome}">${c.nome}</option>`).join('') || '<option>Cadastre um cliente primeiro</option>'}</select>
+            <select id="sf-cliente">${clients.map(c=>`<option value="${c.nome}" ${prefillCliente===c.nome?'selected':''}>${c.nome}</option>`).join('') || '<option>Cadastre um cliente primeiro</option>'}</select>
           </div>
           <div class="field"><label>Destino</label><input required id="sf-destino" placeholder="Ex: Cancún, México"></div>
           <div class="form-row">
@@ -1092,62 +1248,7 @@ function viewFinanceiro(){
   </div>`;
 }
 
-/* ============ DOCUMENTOS ============ */
-function viewDocumentos(){
-  const clients = scopedAll(CLIENTS);
-  const activeClientId = state.docClientId || (clients[0] && clients[0].id);
-  const client = clients.find(c=>c.id===activeClientId);
-  const docs = client ? DOCS.filter(d=>d.agencyId===client.agencyId && d.cliente===client.nome) : [];
-  return `
-  <div class="view-header">
-    <div><h2>Upload de documentos</h2><p class="desc">Vouchers, passaportes e documentos vinculados a cada cliente.</p></div>
-  </div>
-  <div class="panel">
-    <div class="field" style="max-width:320px;">
-      <label>Selecione o cliente</label>
-      <select id="doc-client-select">${clients.map(c=>`<option value="${c.id}" ${c.id===activeClientId?'selected':''}>${c.nome}</option>`).join('') || '<option>Nenhum cliente cadastrado</option>'}</select>
-    </div>
-    <div class="dropzone" id="dropzone">
-      ${icon('upload')}
-      <div class="dz-title">Arraste arquivos aqui ou clique para selecionar</div>
-      <div class="dz-sub">PDF, JPG ou PNG — máx. 10MB por arquivo</div>
-      <input type="file" id="file-input" multiple style="display:none;">
-    </div>
-  </div>
-  <div class="panel">
-    <div class="panel-head"><h3>Documentos de ${client ? client.nome : '—'}</h3></div>
-    <div id="doc-list">
-      ${docs.length ? docs.map(d=>`<div class="doc-row">
-        <div class="doc-icon">${icon('file')}</div>
-        <div class="doc-info"><div class="n">${d.nome}</div><div class="m">${d.tipo} · enviado em ${fmtDate(d.data)}</div></div>
-        <button class="btn btn-ghost btn-sm btn-icon-only" onclick="removeDoc(${d.id})">${icon('trash')}</button>
-      </div>`).join('') : emptyState('inbox','Nenhum documento enviado','Envie o primeiro documento deste cliente.')}
-    </div>
-  </div>`;
-}
-function afterDocumentos(){
-  const sel = document.getElementById('doc-client-select');
-  if(sel) sel.addEventListener('change', (e)=>{ state.docClientId = parseInt(e.target.value,10); render(); });
-
-  const dz = document.getElementById('dropzone');
-  const input = document.getElementById('file-input');
-  if(!dz) return;
-  dz.addEventListener('click', ()=>input.click());
-  ['dragenter','dragover'].forEach(evt=>dz.addEventListener(evt,(e)=>{ e.preventDefault(); dz.classList.add('drag-over'); }));
-  ['dragleave','drop'].forEach(evt=>dz.addEventListener(evt,(e)=>{ e.preventDefault(); dz.classList.remove('drag-over'); }));
-  dz.addEventListener('drop',(e)=>{ handleFiles(e.dataTransfer.files); });
-  input.addEventListener('change',(e)=>{ handleFiles(e.target.files); });
-}
-function handleFiles(files){
-  const clients = scopedAll(CLIENTS);
-  const client = clients.find(c=>c.id===(state.docClientId || (clients[0]&&clients[0].id)));
-  if(!client){ toast('Cadastre um cliente antes de enviar documentos.','error'); return; }
-  Array.from(files).forEach(f=>{
-    DOCS.push({id:seqDoc++, agencyId:client.agencyId, cliente:client.nome, tipo:'Documento', nome:f.name, data:'2026-07-20'});
-  });
-  render();
-  toast(files.length>1 ? 'Documentos enviados com sucesso!' : 'Documento enviado com sucesso!');
-}
+/* ============ DOCUMENTOS (agora vivem dentro do perfil do cliente) ============ */
 function removeDoc(id){ DOCS = DOCS.filter(d=>d.id!==id); render(); toast('Documento removido.'); }
 
 /* ---------- SHARED PARTIALS ---------- */
